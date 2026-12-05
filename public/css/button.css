@@ -1,0 +1,272 @@
+/* ==========================================================================
+   Button
+   Shared by the Blade and React components. Requires tokens.css.
+
+   Structure:
+     <button class="btn btn--primary btn--medium">
+       <span class="btn__content">
+         <span class="btn__visual">…icon…</span>
+         <span class="btn__label">Save</span>
+       </span>
+       <span class="btn__spinner" aria-hidden="true">…svg…</span>   (loading only)
+     </button>
+
+   Each variant only sets the --btn-* custom properties below;
+   the base rule turns them into styles. To add a variant, set the variables.
+   ========================================================================== */
+
+.btn {
+  /* size defaults (medium) */
+  --btn-height: var(--control-medium-height);
+  --btn-paddingInline: var(--control-paddingInline);
+  --btn-gap: var(--space-2);
+  --btn-fontSize: var(--text-label-size);
+  --btn-iconSize: 16px;
+
+  /* color defaults (secondary) */
+  --btn-bg: var(--control-bgColor-rest);
+  --btn-bg-hover: var(--control-bgColor-hover);
+  --btn-bg-active: var(--control-bgColor-active);
+  --btn-fg: var(--fgColor-default);
+  --btn-fg-hover: var(--btn-fg);
+  --btn-shadow: var(--shadow-xs), inset 0 -1px 0 rgb(var(--shadow-color) / 0.06);
+  --btn-shadow-hover: var(--btn-shadow);
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--btn-height);
+  padding-inline: var(--btn-paddingInline);
+  margin: 0;
+  border: 0;
+  border-radius: var(--radius-medium);
+
+  font-family: inherit;
+  font-size: var(--btn-fontSize);
+  font-weight: var(--fontWeight-medium);
+  line-height: 1;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  text-decoration: none;
+
+  background-color: var(--btn-bg);
+  color: var(--btn-fg);
+  box-shadow: var(--btn-shadow);
+
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+
+  transition:
+    background-color var(--duration-fast) var(--easing-out),
+    color var(--duration-fast) var(--easing-out),
+    box-shadow var(--duration-fast) var(--easing-out),
+    transform var(--duration-instant) var(--easing-out);
+}
+
+.btn__content {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--btn-gap);
+  min-width: 0;
+}
+
+.btn__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.btn__visual {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: var(--btn-iconSize);
+  height: var(--btn-iconSize);
+}
+.btn__visual > svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* ---- interaction states ------------------------------------------------ */
+
+/* Only on devices with a real pointer, so taps don't leave a "stuck" hover */
+@media (hover: hover) {
+  .btn:hover {
+    background-color: var(--btn-bg-hover);
+    color: var(--btn-fg-hover);
+    box-shadow: var(--btn-shadow-hover);
+  }
+}
+
+/* Pressed also sets hover colors: keyboard and touch presses have no hover */
+.btn:active {
+  background-color: var(--btn-bg-active);
+  color: var(--btn-fg-hover);
+  box-shadow: var(--btn-shadow-hover);
+  transform: scale(var(--press-scale));
+}
+
+.btn:focus-visible {
+  outline: var(--focus-outlineWidth) solid var(--focus-outlineColor);
+  outline-offset: var(--focus-outlineOffset);
+}
+
+/* ---- variants ---------------------------------------------------------- */
+
+/* Primary: the one main action in a view */
+.btn--primary {
+  --btn-bg: var(--primary-bgColor);
+  --btn-bg-hover: var(--primary-bgColor-hover);
+  --btn-bg-active: var(--primary-bgColor-hover);
+  --btn-fg: var(--primary-fgColor);
+  --btn-shadow:
+    var(--shadow-inset-highlight),
+    0 0 0 1px var(--primary-bgColor),
+    0 1px 2px rgb(var(--shadow-color) / 0.3);
+  --btn-shadow-hover:
+    var(--shadow-inset-highlight),
+    0 0 0 1px var(--primary-bgColor-hover),
+    0 1px 2px rgb(var(--shadow-color) / 0.3);
+}
+
+/* Secondary: the default */
+.btn--secondary {
+  /* uses the defaults above */
+}
+
+/* Ghost: toolbars, table rows, low-emphasis actions */
+.btn--ghost {
+  --btn-bg: transparent;
+  --btn-bg-hover: var(--control-transparent-bgColor-hover);
+  --btn-bg-active: var(--control-transparent-bgColor-active);
+  --btn-fg: var(--fgColor-default);
+  --btn-shadow: none;
+}
+
+/* Danger: quiet at rest, commits to red on hover so it is never a surprise */
+.btn--danger {
+  --btn-fg: var(--danger-fgColor);
+  --btn-bg-hover: var(--danger-bgColor-emphasis);
+  --btn-bg-active: var(--danger-bgColor-emphasis);
+  --btn-fg-hover: var(--danger-fgColor-onEmphasis);
+  --btn-shadow-hover:
+    var(--shadow-inset-highlight),
+    0 0 0 1px var(--danger-bgColor-emphasis),
+    0 1px 2px rgb(var(--shadow-color) / 0.3);
+}
+
+/* ---- sizes ------------------------------------------------------------- */
+
+.btn--small {
+  --btn-height: var(--control-small-height);
+  --btn-paddingInline: 0.625rem; /* 10px */
+  --btn-gap: 0.375rem;           /* 6px */
+  --btn-fontSize: var(--text-small-size);
+  --btn-iconSize: 14px;
+  border-radius: var(--radius-small);
+}
+
+.btn--medium {
+  /* defaults */
+}
+
+.btn--large {
+  --btn-height: var(--control-large-height);
+  --btn-paddingInline: var(--space-4);
+  --btn-fontSize: var(--text-bodyLarge-size);
+  --btn-iconSize: 18px;
+}
+
+/* ---- modifiers --------------------------------------------------------- */
+
+/* Icon only: square, label lives in aria-label */
+.btn--iconOnly {
+  width: var(--btn-height);
+  padding-inline: 0;
+}
+
+/* Full width (mobile forms, dialogs on small screens) */
+.btn--block {
+  display: flex;
+  width: 100%;
+}
+
+/* Visual tightening: optical padding when there is a leading/trailing icon */
+.btn:has(> .btn__content > .btn__visual:first-child):not(.btn--iconOnly) {
+  padding-inline-start: calc(var(--btn-paddingInline) - 2px);
+}
+.btn:has(> .btn__content > .btn__visual:last-child):not(.btn--iconOnly) {
+  padding-inline-end: calc(var(--btn-paddingInline) - 2px);
+}
+
+/* ---- disabled ---------------------------------------------------------- */
+/* Covers native disabled, aria-disabled (React keeps the button focusable),
+   and links with aria-disabled. Loading is handled separately below. */
+
+.btn:disabled:not([aria-busy="true"]),
+.btn[aria-disabled="true"]:not([aria-busy="true"]) {
+  --btn-bg: var(--control-bgColor-disabled);
+  --btn-bg-hover: var(--control-bgColor-disabled);
+  --btn-bg-active: var(--control-bgColor-disabled);
+  --btn-fg: var(--control-fgColor-disabled);
+  --btn-fg-hover: var(--control-fgColor-disabled);
+  --btn-shadow: 0 0 0 1px var(--borderColor-muted);
+  --btn-shadow-hover: var(--btn-shadow);
+  cursor: not-allowed;
+  transform: none;
+}
+.btn--ghost:disabled:not([aria-busy="true"]),
+.btn--ghost[aria-disabled="true"]:not([aria-busy="true"]) {
+  --btn-bg: transparent;
+  --btn-bg-hover: transparent;
+  --btn-shadow: none;
+}
+
+/* ---- loading ----------------------------------------------------------- */
+/* Label is hidden but still takes up space, so the button never changes width. */
+
+.btn[aria-busy="true"] {
+  cursor: progress;
+  transform: none;
+}
+.btn[aria-busy="true"]:hover,
+.btn[aria-busy="true"]:active {
+  background-color: var(--btn-bg);
+  color: var(--btn-fg);
+  box-shadow: var(--btn-shadow);
+}
+.btn[aria-busy="true"] > .btn__content {
+  visibility: hidden;
+}
+
+.btn__spinner {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.btn__spinner > svg {
+  width: var(--btn-iconSize);
+  height: var(--btn-iconSize);
+  animation: btn-spin 700ms linear infinite;
+}
+
+@keyframes btn-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn__spinner > svg { animation-duration: 1600ms; }
+}
+
+/* ---- groups ------------------------------------------------------------ */
+/* Footer of dialogs and forms: secondary first, primary last */
+.btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+.btn-group--end { justify-content: flex-end; }
