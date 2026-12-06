@@ -58,7 +58,7 @@
                     <div class="cal-legend" aria-hidden="true">
                         <span class="calendar__mark calendar__mark--success cal-legend__dot"></span><span>Open</span>
                         <span class="calendar__mark calendar__mark--attention cal-legend__dot"></span><span>Almost full</span>
-                        <span class="cal-legend__struck">19</span><span>Fully booked or closed</span>
+                        <span class="cal-legend__struck" aria-hidden="true">19</span><span>Fully booked or closed</span>
                     </div>
                 </div>
             </div>

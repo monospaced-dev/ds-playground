@@ -12,7 +12,7 @@
         <span class="muted bd-hint">To see a move undo itself when the server says no.</span>
     </div>
 
-    <x-ui.kanban label="Today’s appointments" style="--kanban-column-min: 196px" data-board>
+    <x-ui.kanban label="Today’s appointments" heading="h2" style="--kanban-column-min: 196px" data-board>
         @foreach (DemoBoard::COLUMNS as $key => $col)
             <x-ui.kanban-column :key="$key" :title="$col['title']" :tone="$col['tone']" :limit="$col['limit'] ?? null"
                 :empty="$key === 'chair' ? 'No one in a chair' : 'Nothing here'">

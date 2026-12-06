@@ -68,7 +68,7 @@
                 <span class="eyebrow" style="margin:0">Blade</span>
                 <x-ui.button variant="ghost" size="small" data-copy-target="snippet">Copy</x-ui.button>
             </div>
-            <pre class="code" id="snippet">{{ $code }}</pre>
+            <pre class="code" id="snippet" tabindex="0" aria-label="Blade for this form">{{ $code }}</pre>
         </div>
     </div>
 

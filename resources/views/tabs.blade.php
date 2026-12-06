@@ -151,10 +151,10 @@
                     <li><x-ui.avatar :name="$name" size="small" decorative /><span>{{ $name }}</span><span>{{ $phone }}</span></li>
                 @endforeach
             </ul>
-            <x-ui.pagination :paginator="$clientPages" noun="client" />
+            <x-ui.pagination :paginator="$clientPages" noun="client" label="Client pages" />
             <div style="margin-top: var(--space-5)">
                 <p class="tb-demo-label">Compact</p>
-                <x-ui.pagination :paginator="$clientPages" noun="client" compact :summary="false" />
+                <x-ui.pagination :paginator="$clientPages" noun="client" compact :summary="false" label="Client pages, compact" />
             </div>
             <p class="muted" style="margin: var(--space-4) 0 0; font-size: var(--text-small-size)">The Data table below the badges uses it too, and keeps its filter and sort as you page.</p>
         </section>

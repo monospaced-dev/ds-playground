@@ -53,8 +53,8 @@ class BoardTest extends TestCase
         $this->assertStringContainsString('class="kanban-column is-over-limit" data-column="todo" data-limit="1" aria-labelledby="kanban-pipeline-todo"', $html);
         $this->assertStringContainsString('<span class="kanban-column__count" data-kanban-count>2<span class="kanban-column__limit"> / 1</span></span>', $html);
         $this->assertStringContainsString('role="list" aria-labelledby="kanban-pipeline-done" data-kanban-list data-empty="Nothing finished yet"', $html);
-        $this->assertStringContainsString('<article class="kanban-card kanban-card--info" role="listitem" tabindex="0" data-kanban-card data-id="1" aria-roledescription="movable card" aria-describedby="kanban-pipeline-howto" data-name="First" >', $html);
-        $this->assertStringContainsString('<article class="kanban-card" role="listitem" tabindex="0" data-kanban-card data-id="2"', $html);
+        $this->assertStringContainsString('<div class="kanban-card kanban-card--info" role="listitem" tabindex="0" data-kanban-card data-id="1" aria-roledescription="movable card" aria-describedby="kanban-pipeline-howto" data-name="First" >', $html);
+        $this->assertStringContainsString('<div class="kanban-card" role="listitem" tabindex="0" data-kanban-card data-id="2"', $html);
     }
 
     public function test_the_board_page_puts_each_appointment_in_its_stage(): void
