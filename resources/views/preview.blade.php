@@ -1,18 +1,23 @@
 @php
+    // [client, service, stylist, time, price, status key from App\Support\BookingStatus]
     $today = [
-        ['Maria Lopez', 'Color', 'Ana Reyes', '9:30 AM', '$85.00', 'success', 'Checked in'],
-        ['James Carter', 'Haircut', 'Leo Park', '10:15 AM', '$40.00', 'success', 'Confirmed'],
-        ['Priya Shah', 'Blowout', 'Ana Reyes', '11:00 AM', '$45.00', 'attention', 'Deposit due'],
-        ['Daniel Kim', 'Haircut', 'Sam Diaz', '1:30 PM', '$40.00', 'success', 'Confirmed'],
-        ['Sofia Rossi', 'Color and cut', 'Ana Reyes', '3:00 PM', '$125.00', 'neutral', 'Pending'],
+        ['Grace Liu', 'Trim', 'Leo Park', '8:30 AM', '$35.00', 'completed'],
+        ['Omar Haddad', 'Beard trim', 'Sam Diaz', '9:00 AM', '$25.00', 'no_show'],
+        ['Maria Lopez', 'Color', 'Ana Reyes', '9:30 AM', '$85.00', 'in_service'],
+        ['James Carter', 'Haircut', 'Leo Park', '10:15 AM', '$40.00', 'checked_in'],
+        ['Priya Shah', 'Blowout', 'Ana Reyes', '11:00 AM', '$45.00', 'deposit_due'],
+        ['Daniel Kim', 'Haircut', 'Sam Diaz', '1:30 PM', '$40.00', 'confirmed'],
+        ['Hannah Wells', 'Consultation', 'Ana Reyes', '2:15 PM', '$0.00', 'cancelled'],
+        ['Sofia Rossi', 'Color and cut', 'Ana Reyes', '3:00 PM', '$125.00', 'pending'],
     ];
+    $next = array_slice($today, 2, 4);
 @endphp
 
 <x-layout title="Preview">
     <div class="preview-head">
         <div>
             <h1 class="page-title">Today at Downtown Studio</h1>
-            <p class="muted" style="margin: 0">Saturday, December 12 · 5 appointments · 3 stylists in</p>
+            <p class="muted" style="margin: 0">Saturday, December 12 · 8 appointments · 3 stylists in</p>
         </div>
         <div class="row">
             <x-ui.avatar-stack :names="['Ana Reyes', 'Leo Park', 'Sam Diaz']" size="small" />
@@ -62,8 +67,8 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach ($today as $i => [$client, $service, $stylist, $time, $price, $tone, $status])
-                    <tr>
+                @foreach ($today as $i => [$client, $service, $stylist, $time, $price, $status])
+                    <tr data-status="{{ $status }}">
                         <td>
                             <div class="cell-entity">
                                 <x-ui.avatar :name="$client" decorative />
@@ -81,7 +86,7 @@
                         </td>
                         <td class="tabular-nums">{{ $time }}</td>
                         <td class="is-numeric">{{ $price }}</td>
-                        <td><x-ui.badge :variant="$tone" dot>{{ $status }}</x-ui.badge></td>
+                        <td><x-status :is="$status" /></td>
                         <td class="is-shrink">
                             <x-ui.icon-button variant="ghost" size="small" aria-label="Actions for {{ $client }}" popovertarget="pv-{{ $i }}-menu"><x-icon.dots /></x-ui.icon-button>
                             <x-ui.menu id="pv-{{ $i }}-menu" label="Actions for {{ $client }}" placement="bottom-end">
@@ -105,6 +110,20 @@
             </tbody>
         </x-ui.table>
 
+        <div class="stack" style="gap: var(--space-5)">
+        <section class="stack" style="gap: var(--space-3)" aria-labelledby="up-next">
+            <h2 class="section-title" id="up-next" style="margin: 0">Up next</h2>
+            <div class="status-list">
+                @foreach ($next as [$client, $service, $stylist, $time, $price, $status])
+                    <div class="status-card" data-status="{{ $status }}">
+                        <span class="status-card__time">{{ $time }}</span>
+                        <span>{{ $client }}<span class="status-card__meta">{{ $service }} · {{ $stylist }}</span></span>
+                        <x-status :is="$status" />
+                    </div>
+                @endforeach
+            </div>
+        </section>
+
         <div class="card card-pad stack" style="gap: var(--space-4)">
             <h2 class="section-title" style="margin: 0">Quick booking</h2>
             <x-ui.form-control label="Client" name="pv_client">
@@ -123,7 +142,21 @@
             <x-ui.toggle name="pv_remind" label="Text a reminder" checked />
             <x-ui.button variant="primary" block onclick="toast('Booked for 12:00 PM')">Book</x-ui.button>
         </div>
+        </div>
     </div>
+
+    <section class="card card-pad stack" style="gap: var(--space-4); margin-top: var(--space-5)" aria-labelledby="vocab">
+        <div>
+            <h2 class="section-title" id="vocab" style="margin: 0">Status vocabulary</h2>
+            <p class="muted" style="margin: var(--space-1) 0 0">Every booking is always in exactly one of these. Same word, color and dot shape on every screen.</p>
+        </div>
+        <dl class="status-legend">
+            @foreach (\App\Support\BookingStatus::ALL as $key => $s)
+                <dt><x-status :is="$key" /></dt>
+                <dd>{{ $s['meaning'] }}</dd>
+            @endforeach
+        </dl>
+    </section>
 
     <x-ui.dialog id="walk-in" title="Add a walk-in" description="Fits the next open slot with whoever is free.">
         <div class="stack" style="gap: var(--space-4)">

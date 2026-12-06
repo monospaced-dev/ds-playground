@@ -16,6 +16,7 @@
     shadow: 100,          // % of shadow opacity
     motion: 100,          // % of animation durations; 0 turns motion off
     font: "geist",        // geist | inter | system
+    statusStyle: "badge", // badge | dot | edge (a pattern, not a token)
   };
 
   const RADII = ["radius-small", "radius-medium", "radius-large", "radius-xlarge"];
@@ -148,7 +149,7 @@
   }
 
   function buildCSS() {
-    if (!changed().length) return "";
+    if (!changed().filter((k) => k !== "statusStyle").length) return "";
     const light = blockFor("light");
     const dark = blockFor("dark");
     let css = `/* Tweaks from the ds-playground panel */\n`;
@@ -169,6 +170,7 @@
       document.head.appendChild(style);
     }
     style.textContent = original ? buildCSS() : "";
+    document.documentElement.setAttribute("data-status-style", state.statusStyle);
     // Remember the CSS so the layout can apply it before first paint on the next page
     try { localStorage.setItem(KEY + ":css", style.textContent); } catch (_) {}
 
@@ -244,6 +246,10 @@
     for (const [k, v] of Object.entries(state)) {
       const el = panel.querySelector(`[name="tw-${k}"]`);
       if (!el) continue;
+      if (el.type === "radio") {
+        panel.querySelectorAll(`[name="tw-${k}"]`).forEach((r) => { r.checked = r.value === v; });
+        continue;
+      }
       if (el.type === "checkbox") el.checked = !!v;
       else if (k === "primary") el.value = (v || "#1C0221").toLowerCase();
       else el.value = v;
@@ -311,8 +317,8 @@
         state[name] = e.target.checked;
       } else if (name === "primary") {
         state.primary = e.target.value.toUpperCase();
-      } else if (name === "font") {
-        state.font = e.target.value;
+      } else if (name === "font" || name === "statusStyle") {
+        state[name] = e.target.value;
       } else {
         state[name] = Number(e.target.value);
       }

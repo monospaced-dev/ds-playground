@@ -269,9 +269,29 @@ class DesignSystemTest extends TestCase
 
         $this->assertStringContainsString('<aside id="tweaks" class="tweaks" aria-labelledby="tweaks-title" hidden>', $html);
         $this->assertStringContainsString('data-tweaks-toggle="data-tweaks-toggle" aria-controls="tweaks" aria-expanded="false"', $html);
-        foreach (['tw-primary', 'tw-radius', 'tw-pill', 'tw-textSize', 'tw-density', 'tw-shadow', 'tw-motion', 'tw-font'] as $control) {
+        foreach (['tw-primary', 'tw-radius', 'tw-pill', 'tw-textSize', 'tw-density', 'tw-shadow', 'tw-motion', 'tw-font', 'tw-statusStyle'] as $control) {
             $this->assertStringContainsString('name="'.$control.'"', $html);
         }
+    }
+
+    public function test_statuses_come_from_one_vocabulary(): void
+    {
+        $html = $this->flatten($this->get('/preview')->getContent());
+
+        // Every key renders its fixed label and carries the key for the color and edge
+        foreach (\App\Support\BookingStatus::ALL as $key => $status) {
+            $this->assertMatchesRegularExpression('/data-status="'.$key.'"[^>]*>\s*(<span class="badge__dot"[^>]*><\/span>)?\s*'.preg_quote(e($status['label']), '/').'\s*</', $html);
+        }
+        $this->assertStringContainsString('<tr data-status="in_service">', $html);
+        $this->assertStringContainsString('class="status-card" data-status="checked_in"', $html);
+    }
+
+    public function test_an_unknown_status_fails_loudly(): void
+    {
+        $this->expectException(\Illuminate\View\ViewException::class);
+        $this->expectExceptionMessage('Unknown status [arrived]');
+
+        \Illuminate\Support\Facades\Blade::render('<x-status is="arrived" />');
     }
 
     /** Components put each attribute on its own line; collapse whitespace to compare. */

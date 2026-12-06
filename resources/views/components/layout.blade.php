@@ -12,11 +12,14 @@
     {{-- This app's own page styles, and the Tweaks panel --}}
     <link rel="stylesheet" href="/css/playground.css">
     <link rel="stylesheet" href="/css/tweaks.css">
+    <link rel="stylesheet" href="/css/status.css">
     <script>
         // Re-apply saved tweaks before first paint, so pages don't flash the defaults
         try {
             const css = localStorage.getItem('ds-tweaks:css');
             if (css) document.write('<style id="tweaks-style">' + css.replace(/</g, '') + '</style>');
+            const statusStyle = (JSON.parse(localStorage.getItem('ds-tweaks') || '{}').statusStyle) || 'badge';
+            document.documentElement.setAttribute('data-status-style', statusStyle);
             if (localStorage.getItem('ds-tweaks:open')) document.documentElement.setAttribute('data-tweaks-open', '');
         } catch (_) {}
     </script>

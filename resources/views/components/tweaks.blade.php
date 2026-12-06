@@ -78,6 +78,16 @@
             <h3 class="tweaks__heading">Typeface</h3>
             <x-ui.select name="tw-font" size="small" aria-label="Typeface" :options="['geist' => 'Geist (default)', 'inter' => 'Inter', 'system' => 'System UI']" />
         </section>
+
+        <section class="tweaks__section">
+            <h3 class="tweaks__heading">Status style</h3>
+            <x-ui.choice-group label="How booking statuses look" name="tw-statusStyle" selected="badge" class="tweaks__choices">
+                <x-ui.radio value="badge" label="Badge" hint="Tinted pill, the package default" />
+                <x-ui.radio value="dot" label="Dot and word" hint="Quieter: color only on the dot" />
+                <x-ui.radio value="edge" label="Edge" hint="Dot and word, plus a colored bar on the row or card" />
+            </x-ui.choice-group>
+            <p class="tweaks__hint">See it on Preview. This is a pattern, not a token, so Copy CSS and Copy tokens leave it out.</p>
+        </section>
     </div>
 
     <footer class="tweaks__footer">
