@@ -6,24 +6,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $title }} · Design system</title>
 
-    {{-- Set the theme before first paint so there's no flash of the wrong mode --}}
-    <script>
-        try {
-            const mode = localStorage.getItem('color-mode');
-            if (mode === 'light' || mode === 'dark') document.documentElement.setAttribute('data-color-mode', mode);
-        } catch (_) {}
-    </script>
+    {{-- Design system: tokens, base, component CSS, ds.js, font preload, theme before first paint --}}
+    <x-ui.assets />
 
-    <link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/css/tokens.css">
-    <link rel="stylesheet" href="/css/button.css">
-    <link rel="stylesheet" href="/css/form.css">
-    <link rel="stylesheet" href="/css/choice.css">
-    <link rel="stylesheet" href="/css/feedback.css">
-    <link rel="stylesheet" href="/css/overlay.css">
-    <link rel="stylesheet" href="/css/data.css">
+    {{-- This app's own page styles --}}
     <link rel="stylesheet" href="/css/playground.css">
-    <script src="/js/ds.js" defer></script>
 </head>
 <body>
     <header class="site-header">
@@ -57,10 +44,5 @@
     </main>
 
     <x-ui.toaster />
-
-    {{-- Used by ds.js to show the loading state on submit --}}
-    <template id="btn-spinner-template">
-        <span class="btn__spinner" aria-hidden="true"><x-ui.spinner /></span>
-    </template>
 </body>
 </html>

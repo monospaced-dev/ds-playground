@@ -1,17 +1,5 @@
-/* Playground page styles. Built only from tokens, which doubles as a test of them. */
-
-@font-face {
-  font-family: "Geist";
-  src: url("/fonts/Geist-Variable.woff2") format("woff2");
-  font-weight: 100 900;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Geist Mono";
-  src: url("/fonts/GeistMono-Variable.woff2") format("woff2");
-  font-weight: 100 900;
-  font-display: swap;
-}
+/* Playground page styles. Built only from design-system tokens, which doubles as a test of them.
+   Fonts, tokens and component styles come from the package via <x-ui.assets />. */
 
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; min-height: 100vh; background: var(--bgColor-inset); }
