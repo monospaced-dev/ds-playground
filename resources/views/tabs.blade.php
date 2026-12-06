@@ -7,9 +7,9 @@
     ];
 @endphp
 
-<x-layout title="Tabs">
-    <h1 class="page-title">Tabs and segmented control</h1>
-    <p class="page-lead">Tabs label sections of one thing. A segmented control picks a setting or a view. Both slide their mark to the choice; arrow keys move between options.</p>
+<x-layout title="Navigation">
+    <h1 class="page-title">Navigation</h1>
+    <p class="page-lead">Tabs label sections of one thing. A segmented control picks a setting or a view. A stepper shows where you are in a task, and pagination moves through a long list.</p>
 
     <div class="stack">
         <section class="card card-pad" aria-labelledby="sections-title">
@@ -96,6 +96,67 @@
                 @endforeach
             </ul>
             <p class="muted" style="margin: var(--space-4) 0 0; font-size: var(--text-small-size)">The period is links (it reloads with <code>?range={{ $range }}</code>). The layout switches here without reloading.</p>
+        </section>
+
+        <section class="card card-pad" aria-labelledby="stepper-title">
+            <h2 class="section-title" id="stepper-title">Stepper</h2>
+            @php
+                $labels = ['service' => 'Service', 'stylist' => 'Stylist', 'time' => 'Time', 'confirm' => 'Confirm'];
+                $answers = ['service' => 'Color', 'stylist' => 'Ana Reyes', 'time' => 'Sat 9:30 AM'];
+                $at = array_search($step, $steps);
+                $flow = [];
+                foreach ($steps as $i => $k) {
+                    $flow[$k] = ['label' => $labels[$k], 'href' => route('tabs', ['step' => $k]).'#stepper-title', 'description' => $i < $at ? ($answers[$k] ?? null) : null];
+                }
+                $prev = $steps[$at - 1] ?? null;
+                $next = $steps[$at + 1] ?? null;
+            @endphp
+            <div class="nv-flow">
+                <x-ui.stepper label="Booking progress" :steps="$flow" :current="$step" />
+                <div class="nv-flow__panel">
+                    <p><strong>{{ $labels[$step] }}</strong> goes here. Finished steps show what was picked and link back to change it.</p>
+                </div>
+                <div class="nv-flow__actions">
+                    @if ($prev)
+                        <x-ui.button :href="route('tabs', ['step' => $prev]).'#stepper-title'">
+                            <x-slot:leading><x-icon.chevron-left /></x-slot:leading>
+                            Back
+                        </x-ui.button>
+                    @else
+                        <span></span>
+                    @endif
+                    @if ($next)
+                        <x-ui.button variant="primary" :href="route('tabs', ['step' => $next]).'#stepper-title'">Continue to {{ strtolower($labels[$next]) }}</x-ui.button>
+                    @else
+                        <x-ui.button variant="primary" onclick="toast('Booked')">Book appointment</x-ui.button>
+                    @endif
+                </div>
+            </div>
+            <div style="margin-top: var(--space-6); max-width: 320px">
+                <p class="tb-demo-label">Vertical, for a sidebar or a long setup</p>
+                <x-ui.stepper label="Salon setup" orientation="vertical" current="hours" :steps="[
+                    'profile' => ['label' => 'Salon profile', 'description' => 'Downtown Studio'],
+                    'staff' => ['label' => 'Add your team', 'description' => '3 stylists'],
+                    'hours' => ['label' => 'Opening hours'],
+                    'payments' => ['label' => 'Take payments'],
+                ]" />
+            </div>
+            <p class="muted" style="margin: var(--space-4) 0 0; font-size: var(--text-small-size)">On a phone-width window, the horizontal one becomes “Step 3 of 4 · Time” over a progress bar.</p>
+        </section>
+
+        <section class="card card-pad" aria-labelledby="pagination-title">
+            <h2 class="section-title" id="pagination-title">Pagination</h2>
+            <ul class="nv-clients">
+                @foreach ($clientPages as [$name, $phone, $last])
+                    <li><x-ui.avatar :name="$name" size="small" decorative /><span>{{ $name }}</span><span>{{ $phone }}</span></li>
+                @endforeach
+            </ul>
+            <x-ui.pagination :paginator="$clientPages" noun="client" />
+            <div style="margin-top: var(--space-5)">
+                <p class="tb-demo-label">Compact</p>
+                <x-ui.pagination :paginator="$clientPages" noun="client" compact :summary="false" />
+            </div>
+            <p class="muted" style="margin: var(--space-4) 0 0; font-size: var(--text-small-size)">The Data table below the badges uses it too, and keeps its filter and sort as you page.</p>
         </section>
 
         <section class="card card-pad" aria-labelledby="form-title">

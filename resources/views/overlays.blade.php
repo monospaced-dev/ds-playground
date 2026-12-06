@@ -40,6 +40,23 @@
             <p class="muted" style="margin-bottom: 0">A form on the right, filters on the left, and one drawer that loads any appointment from the server: placeholder lines while it loads, and Try again if it fails. On a phone, drawers come up from the bottom.</p>
         </section>
 
+        <section class="card card-pad" aria-labelledby="tooltip-title">
+            <h2 class="section-title" id="tooltip-title">Tooltip</h2>
+            <div class="tt-row">
+                <div class="tt-toolbar" role="toolbar" aria-label="Appointment">
+                    <x-ui.icon-button variant="ghost" aria-label="Send reminder" data-tooltip-shortcut="R"><x-icon.bell /></x-ui.icon-button>
+                    <x-ui.icon-button variant="ghost" aria-label="Reschedule" data-tooltip-shortcut="⇧S"><x-icon.calendar /></x-ui.icon-button>
+                    <x-ui.icon-button variant="ghost" aria-label="Copy booking link" data-tooltip-shortcut="⌘C"><x-icon.copy /></x-ui.icon-button>
+                    <x-ui.icon-button variant="ghost" aria-label="Cancel appointment" disabled><x-icon.trash /></x-ui.icon-button>
+                </div>
+                <span class="muted" style="font-size: var(--text-small-size)">Deposit
+                    <button type="button" class="tt-info" data-tooltip="A $20 deposit holds the spot. It comes off the final price, and it’s kept if they cancel within 24 hours."><x-icon.info aria-hidden="true" /><span class="sr-only">About deposits</span></button>
+                </span>
+                <x-ui.button size="small" data-tooltip="Opens in the drawer" data-tooltip-placement="bottom">Hover me</x-ui.button>
+            </div>
+            <p class="muted" style="margin-bottom: 0">Hover and wait a moment; then move along the toolbar and the next ones show right away. Tab to a button and it shows at once. Every icon-only button in the playground has one now (the header’s color switch too). Disabled buttons don’t.</p>
+        </section>
+
         <section class="card card-pad">
             <h2 class="section-title">Menu</h2>
 

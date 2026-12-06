@@ -41,7 +41,7 @@
             <a href="{{ route('choices') }}" @if (request()->routeIs('choices')) aria-current="page" @endif>Choices</a>
             <a href="{{ route('feedback') }}" @if (request()->routeIs('feedback')) aria-current="page" @endif>Feedback</a>
             <a href="{{ route('overlays') }}" @if (request()->routeIs('overlays')) aria-current="page" @endif>Overlays</a>
-            <a href="{{ route('tabs') }}" @if (request()->routeIs('tabs')) aria-current="page" @endif>Tabs</a>
+            <a href="{{ route('tabs') }}" @if (request()->routeIs('tabs')) aria-current="page" @endif>Navigation</a>
             <a href="{{ route('data') }}" @if (request()->routeIs('data')) aria-current="page" @endif>Data</a>
             <a href="{{ route('calendar') }}" @if (request()->routeIs('calendar')) aria-current="page" @endif>Calendar</a>
             <a href="{{ route('board') }}" @if (request()->routeIs('board')) aria-current="page" @endif>Board</a>

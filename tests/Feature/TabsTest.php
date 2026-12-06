@@ -54,7 +54,7 @@ class TabsTest extends TestCase
         $this->assertStringContainsString('class="segmented-control segmented-control--small segmented-control--block" role="radiogroup" aria-label="Layout" data-indicator', $html);
         $this->assertMatchesRegularExpression('/name="layout" value="board"\s+checked/', $html);
         $this->assertMatchesRegularExpression('/value="map"\s+disabled/', $html);
-        $this->assertStringContainsString('class="segmented-control__item segmented-control__item--icon" title="Dark"', $html);
+        $this->assertStringContainsString('class="segmented-control__item segmented-control__item--icon" data-tooltip="Dark"', $html);
         $this->assertMatchesRegularExpression('/value="mode"\s+aria-label="Dark" data-theme-option="dark"/', $html);
     }
 

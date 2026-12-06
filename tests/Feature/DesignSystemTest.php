@@ -201,9 +201,12 @@ class DesignSystemTest extends TestCase
         $asc = $rows($this->get('/data?sort=price&dir=asc')->getContent());
         $desc = $rows($this->get('/data?sort=price&dir=desc')->getContent());
 
-        // Aisha's consultation is free, Elena's highlights cost the most
-        $this->assertLessThan(strpos($asc, 'Elena Petrova'), strpos($asc, 'Aisha Bello'));
-        $this->assertLessThan(strpos($desc, 'Aisha Bello'), strpos($desc, 'Elena Petrova'));
+        // Aisha's consultation is free, Elena's highlights cost the most: each leads its first page
+        $first = fn (string $tbody) => preg_match('/cell-entity__name">([^<]+)</', $tbody, $m) ? $m[1] : null;
+        $this->assertSame('Aisha Bello', $first($asc));
+        $this->assertSame('Elena Petrova', $first($desc));
+        // ...and the other end of the list is a page away
+        $this->assertStringNotContainsString('Elena Petrova', $asc);
     }
 
     public function test_filtering_to_nothing_shows_the_empty_state(): void

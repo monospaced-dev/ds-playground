@@ -61,6 +61,31 @@
             </div>
         </section>
 
+        <section class="card card-pad" aria-labelledby="dl-title">
+            <h2 class="section-title" id="dl-title">Description list</h2>
+            <div class="dl-demo">
+                <x-ui.description-list>
+                    <x-ui.description-item label="Client">
+                        <x-ui.avatar name="Maria Lopez" size="xsmall" decorative /> Maria Lopez
+                    </x-ui.description-item>
+                    <x-ui.description-item label="Phone" copy="(210) 555-0142">(210) 555-0142</x-ui.description-item>
+                    <x-ui.description-item label="Email" copy="maria@example.com">maria@example.com</x-ui.description-item>
+                    <x-ui.description-item label="Usual stylist">Ana Reyes</x-ui.description-item>
+                    <x-ui.description-item label="Birthday" />
+                    <x-ui.description-item label="Reminders">
+                        <x-ui.badge variant="success" dot>Text</x-ui.badge>
+                        <x-slot:actions><x-ui.button size="small" variant="ghost">Change</x-ui.button></x-slot:actions>
+                    </x-ui.description-item>
+                </x-ui.description-list>
+                <x-ui.description-list layout="stacked" dividers>
+                    <x-ui.description-item label="Booking code" copy="DT-48213"><code>DT-48213</code></x-ui.description-item>
+                    <x-ui.description-item label="Cancellation policy">Free up to 24 hours before. After that, the $20 deposit is kept.</x-ui.description-item>
+                    <x-ui.description-item label="Paid">$85.00 with Visa ending 4417</x-ui.description-item>
+                </x-ui.description-list>
+            </div>
+            <p class="muted" style="margin: var(--space-4) 0 0; font-size: var(--text-small-size)">Hover a row with a copy button to see it. Birthday is empty, so it says so. The appointment drawer uses the small size.</p>
+        </section>
+
         <section>
             <x-ui.table label="Appointments" hover selectable :density="$compact ? 'compact' : 'default'">
                 <x-slot:header>
@@ -163,9 +188,8 @@
                 </tbody>
 
                 <x-slot:footer>
-                    <span class="muted">{{ $rows->count() }} {{ \Illuminate\Support\Str::plural('appointment', $rows->count()) }}</span>
-                    <span class="table-bar__spacer"></span>
-                    <span class="muted tabular-nums">Booked value <strong style="color: var(--fgColor-default)">${{ number_format($rows->whereNotIn('status', ['cancelled'])->sum('price'), 2) }}</strong></span>
+                    <x-ui.pagination :paginator="$pages" noun="appointment" style="flex: 1" />
+                    <span class="muted tabular-nums">Booked value <strong style="color: var(--fgColor-default)">${{ number_format($all->whereNotIn('status', ['cancelled'])->sum('price'), 2) }}</strong></span>
                 </x-slot:footer>
             </x-ui.table>
         </section>

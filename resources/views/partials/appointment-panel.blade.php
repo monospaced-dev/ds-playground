@@ -26,20 +26,17 @@
 
     <x-ui.tabs label="Appointment" :id="$m" :tabs="['details' => 'Details', 'history' => ['label' => 'History', 'count' => count($a['history'])]]" class="appt-tabs">
         <x-slot:details>
-            <dl class="appt-details">
-                <dt>Stylist</dt>
-                <dd><span class="appt-details__who"><x-ui.avatar :name="$a['stylistName']" size="xsmall" decorative /> {{ $a['stylistName'] }}</span></dd>
-                <dt>Time</dt>
-                <dd class="tabular-nums">{{ $a['span'] }}</dd>
-                <dt>Length</dt>
-                <dd>{{ $a['duration'] }}</dd>
-                <dt>Price</dt>
-                <dd class="tabular-nums">{{ $prices }}</dd>
-                @if ($a['phone'])
-                    <dt>Phone</dt>
-                    <dd><a href="tel:{{ preg_replace('/\D/', '', $a['phone']) }}" class="tabular-nums">{{ $a['phone'] }}</a></dd>
-                @endif
-            </dl>
+            <x-ui.description-list size="small" class="appt-details">
+                <x-ui.description-item label="Stylist">
+                    <x-ui.avatar :name="$a['stylistName']" size="xsmall" decorative /> {{ $a['stylistName'] }}
+                </x-ui.description-item>
+                <x-ui.description-item label="Time">{{ $a['span'] }}</x-ui.description-item>
+                <x-ui.description-item label="Length">{{ $a['duration'] }}</x-ui.description-item>
+                <x-ui.description-item label="Price">{{ $prices }}</x-ui.description-item>
+                <x-ui.description-item label="Phone" :copy="$a['phone']">
+                    @if ($a['phone'])<a href="tel:{{ preg_replace('/\D/', '', $a['phone']) }}">{{ $a['phone'] }}</a>@endif
+                </x-ui.description-item>
+            </x-ui.description-list>
 
             <section class="appt-section" aria-labelledby="{{ $m }}-notes">
                 <h3 class="appt-section__title" id="{{ $m }}-notes">Notes</h3>

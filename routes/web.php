@@ -176,6 +176,20 @@ Route::get('/data', function (Request $request) {
         ['Noah Williams', 'noah.w@example.com', 'Haircut', 2, '2026-12-08 15:30', 40, 'cancelled'],
         ['Aisha Bello', 'aisha@example.com', 'Consultation', 0, '2026-12-12 09:30', 0, 'pending'],
         ['Tom Becker', 'tom.becker@example.com', 'Blowout', 1, '2026-12-12 14:00', 45, 'confirmed'],
+        ['José Martínez', 'jose.m@example.com', 'Haircut', 1, '2026-12-08 10:00', 40, 'completed'],
+        ['Chloé Dubois', 'chloe@example.com', 'Gloss', 0, '2026-12-08 11:30', 50, 'completed'],
+        ['Mateo García', 'mateo.g@example.com', 'Beard trim', 2, '2026-12-08 13:00', 25, 'completed'],
+        ['Ava Thompson', 'ava.t@example.com', 'Blowout', 0, '2026-12-09 10:00', 45, 'completed'],
+        ['Liam O’Connor', 'liam@example.com', 'Haircut', 1, '2026-12-09 14:30', 40, 'cancelled'],
+        ['Mia Nguyen', 'mia.n@example.com', 'Color', 0, '2026-12-10 09:30', 85, 'confirmed'],
+        ['Ethan Brooks', 'ethan@example.com', 'Haircut', 2, '2026-12-10 11:00', 40, 'confirmed'],
+        ['Zoe Park', 'zoe.park@example.com', 'Trim', 1, '2026-12-10 12:15', 35, 'pending'],
+        ['Camila Torres', 'camila@example.com', 'Balayage', 0, '2026-12-11 09:00', 130, 'confirmed'],
+        ['Benjamin Adler', 'ben.adler@example.com', 'Haircut', 2, '2026-12-11 15:30', 40, 'pending'],
+        ['Fatima Khan', 'fatima.k@example.com', 'Brow shaping', 1, '2026-12-11 16:15', 18, 'confirmed'],
+        ['Diego Ramírez', 'diego@example.com', 'Haircut', 2, '2026-12-12 10:30', 40, 'confirmed'],
+        ['Emily Chen', 'emily.chen@example.com', 'Highlights', 0, '2026-12-12 12:00', 120, 'pending'],
+        ['Marisol Vega', 'marisol@example.com', 'Deep conditioning', 1, '2026-12-12 16:00', 30, 'confirmed'],
     ])->map(fn ($r, $i) => [
         'id' => $i + 1,
         'client' => $r[0],
@@ -196,8 +210,18 @@ Route::get('/data', function (Request $request) {
     $sort = in_array($request->query('sort'), ['client', 'when', 'price', 'status'], true) ? $request->query('sort') : 'when';
     $rows = $rows->sortBy(fn ($r) => $r[$sort] instanceof Carbon ? $r[$sort]->timestamp : $r[$sort], SORT_NATURAL | SORT_FLAG_CASE, $request->query('dir') === 'desc')->values();
 
+    // Eight to a page, keeping the filter and sort in the page links
+    $perPage = 8;
+    $page = max(1, (int) $request->query('page', 1));
+    $pages = new \Illuminate\Pagination\LengthAwarePaginator(
+        $rows->forPage($page, $perPage)->values(), $rows->count(), $perPage, $page,
+        ['path' => $request->url(), 'query' => $request->except('page')]
+    );
+
     return view('data', [
-        'rows' => $rows,
+        'rows' => $pages->getCollection(),
+        'all' => $rows,
+        'pages' => $pages,
         'status' => $status,
         'statuses' => $statuses,
         'compact' => $request->query('density') === 'compact',
@@ -247,8 +271,17 @@ Route::get('/appointments/{id}', function (string $id) {
 Route::get('/tabs', function (Request $request) {
     $view = in_array($request->query('view'), ['day', 'week', 'month'], true) ? $request->query('view') : 'week';
     $range = in_array($request->query('range'), ['today', 'week', 'month'], true) ? $request->query('range') : 'today';
+    $steps = ['service', 'stylist', 'time', 'confirm'];
+    $step = in_array($request->query('step'), $steps, true) ? $request->query('step') : 'time';
+    // A long list to page through: the demo client list, three times over
+    $clients = collect(array_merge(...array_fill(0, 3, \App\Support\DemoClients::ALL)));
+    $page = max(1, (int) $request->query('page', 1));
+    $clientPages = new \Illuminate\Pagination\LengthAwarePaginator(
+        $clients->forPage($page, 6)->values(), $clients->count(), 6, $page,
+        ['path' => $request->url(), 'query' => $request->except('page'), 'fragment' => 'pagination-title']
+    );
 
-    return view('tabs', compact('view', 'range'));
+    return view('tabs', compact('view', 'range', 'steps', 'step', 'clientPages'));
 })->name('tabs');
 
 Route::post('/tabs', function (Request $request) {
