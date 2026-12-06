@@ -151,9 +151,12 @@
                     @empty
                         <tr class="table-empty">
                             <td colspan="8">
-                                <p class="table-empty__title">No {{ strtolower($filterLabels[$status]) }} appointments</p>
-                                <p class="table-empty__body">Nothing matches this filter. Appointments show up here as they're booked.</p>
-                                <x-ui.button size="small" :href="request()->fullUrlWithQuery(['status' => null])">Show all appointments</x-ui.button>
+                                <x-ui.empty-state icon="search" :title="'No '.strtolower($filterLabels[$status]).' appointments'"
+                                    description="Nothing matches this filter. Appointments show up here as they’re booked.">
+                                    <x-slot:actions>
+                                        <x-ui.button size="small" :href="request()->fullUrlWithQuery(['status' => null])">Show all appointments</x-ui.button>
+                                    </x-slot:actions>
+                                </x-ui.empty-state>
                             </td>
                         </tr>
                     @endforelse

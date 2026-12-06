@@ -187,3 +187,16 @@ body { margin: 0; min-height: 100vh; background: var(--bgColor-inset); }
 
 /* A hidden layout stays hidden even though the board is display: grid */
 [data-layout][hidden] { display: none; }
+
+/* ---- feedback page: empty states and loading ---- */
+.fb-empty-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: var(--space-4); }
+.fb-frame { border-radius: var(--radius-large); box-shadow: inset 0 0 0 1px var(--borderColor-muted); padding-top: var(--space-3); }
+.fb-frame__label { margin: 0 var(--space-4); font-size: var(--text-caption-size); color: var(--fgColor-muted); }
+.fb-loading-head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); flex-wrap: wrap; margin-bottom: var(--space-4); }
+.fb-list { border-radius: var(--radius-large); box-shadow: inset 0 0 0 1px var(--borderColor-muted); min-height: 240px; }
+.fb-list__row { display: flex; align-items: center; gap: var(--space-3); height: 60px; padding: 0 var(--space-4); box-shadow: inset 0 -1px 0 var(--borderColor-muted); }
+.fb-list__row:last-child { box-shadow: none; }
+.fb-list__text { display: flex; flex-direction: column; flex: 1; min-width: 0; font-size: var(--text-small-size); }
+.fb-list [hidden] { display: none; }
+.fb-shapes { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-5); align-items: start; }
+.fb-shape-label { display: block; margin-bottom: var(--space-2); font-size: var(--text-caption-size); color: var(--fgColor-muted); font-family: var(--fontStack-mono); }
