@@ -203,6 +203,26 @@ Route::get('/data', function (Request $request) {
     ]);
 })->name('data');
 
+Route::view('/calendar', 'calendar')->name('calendar');
+
+Route::post('/calendar', function (Request $request) {
+    $data = $request->validate([
+        'date' => ['required', 'date', 'after_or_equal:2026-12-12', function ($attribute, $value, $fail) {
+            if (Carbon::parse($value)->isSunday()) {
+                $fail('We’re closed Sundays. Pick another day.');
+            }
+        }],
+        'vacation.start' => ['nullable', 'date'],
+        'vacation.end' => ['nullable', 'date', 'after_or_equal:vacation.start'],
+    ], [
+        'date.required' => 'Choose a date.',
+        'date.after_or_equal' => 'Pick today or a later date.',
+        'vacation.end.after_or_equal' => 'The last day has to come after the first.',
+    ]);
+
+    return redirect()->route('calendar')->with('toast', 'Saved for '.Carbon::parse($data['date'])->format('D, M j'));
+})->name('calendar.store');
+
 Route::view('/example', 'example')->name('example');
 
 Route::post('/example', function (Request $request) {

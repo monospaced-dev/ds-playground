@@ -14,6 +14,7 @@ class DesignSystemTest extends TestCase
     {
         return [
             'preview' => ['/preview'],
+            'calendar' => ['/calendar'],
             'buttons' => ['/'],
             'buttons with every option' => ['/?variant=danger&size=large&leading=calendar&trailing=chevron-down&loading=1&block=1'],
             'forms' => ['/forms'],
