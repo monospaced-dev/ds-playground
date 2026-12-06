@@ -13,6 +13,7 @@ class DesignSystemTest extends TestCase
     public static function pages(): array
     {
         return [
+            'preview' => ['/preview'],
             'buttons' => ['/'],
             'buttons with every option' => ['/?variant=danger&size=large&leading=calendar&trailing=chevron-down&loading=1&block=1'],
             'forms' => ['/forms'],
@@ -260,6 +261,17 @@ class DesignSystemTest extends TestCase
         $this->get('/design-system/css/missing.css')->assertNotFound();
         $this->get('/design-system/css/..%2F..%2Fcomposer.json')->assertNotFound();
         $this->get('/design-system/views/components/ui/button.blade.php')->assertNotFound();
+    }
+
+    public function test_every_page_has_the_tweaks_panel_closed_by_default(): void
+    {
+        $html = $this->flatten($this->get('/preview')->getContent());
+
+        $this->assertStringContainsString('<aside id="tweaks" class="tweaks" aria-labelledby="tweaks-title" hidden>', $html);
+        $this->assertStringContainsString('data-tweaks-toggle="data-tweaks-toggle" aria-controls="tweaks" aria-expanded="false"', $html);
+        foreach (['tw-primary', 'tw-radius', 'tw-pill', 'tw-textSize', 'tw-density', 'tw-shadow', 'tw-motion', 'tw-font'] as $control) {
+            $this->assertStringContainsString('name="'.$control.'"', $html);
+        }
     }
 
     /** Components put each attribute on its own line; collapse whitespace to compare. */

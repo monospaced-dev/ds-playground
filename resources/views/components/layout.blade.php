@@ -9,8 +9,18 @@
     {{-- Design system: tokens, base, component CSS, ds.js, font preload, theme before first paint --}}
     <x-ui.assets />
 
-    {{-- This app's own page styles --}}
+    {{-- This app's own page styles, and the Tweaks panel --}}
     <link rel="stylesheet" href="/css/playground.css">
+    <link rel="stylesheet" href="/css/tweaks.css">
+    <script>
+        // Re-apply saved tweaks before first paint, so pages don't flash the defaults
+        try {
+            const css = localStorage.getItem('ds-tweaks:css');
+            if (css) document.write('<style id="tweaks-style">' + css.replace(/</g, '') + '</style>');
+            if (localStorage.getItem('ds-tweaks:open')) document.documentElement.setAttribute('data-tweaks-open', '');
+        } catch (_) {}
+    </script>
+    <script src="/js/tweaks.js" defer></script>
 </head>
 <body>
     <header class="site-header">
@@ -20,6 +30,7 @@
         </a>
 
         <nav class="nav" aria-label="Main">
+            <a href="{{ route('preview') }}" @if (request()->routeIs('preview')) aria-current="page" @endif>Preview</a>
             <a href="{{ route('playground') }}" @if (request()->routeIs('playground')) aria-current="page" @endif>Buttons</a>
             <a href="{{ route('forms') }}" @if (request()->routeIs('forms')) aria-current="page" @endif>Forms</a>
             <a href="{{ route('choices') }}" @if (request()->routeIs('choices')) aria-current="page" @endif>Choices</a>
@@ -31,6 +42,12 @@
         </nav>
 
         <div class="header-end">
+            <x-ui.button variant="ghost" size="small" data-tweaks-toggle aria-controls="tweaks" aria-expanded="false">
+                <x-slot:leading>
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2.5 4.5h6M11.5 4.5h2M2.5 11.5h2M7.5 11.5h6"/><circle cx="10" cy="4.5" r="1.5"/><circle cx="6" cy="11.5" r="1.5"/></svg>
+                </x-slot:leading>
+                Tweaks
+            </x-ui.button>
             <div class="segmented" role="group" aria-label="Color mode">
                 <x-ui.icon-button variant="ghost" size="small" aria-label="Light" data-theme-option="light"><x-icon.sun /></x-ui.icon-button>
                 <x-ui.icon-button variant="ghost" size="small" aria-label="Dark" data-theme-option="dark"><x-icon.moon /></x-ui.icon-button>
@@ -42,6 +59,8 @@
     <main class="page">
         {{ $slot }}
     </main>
+
+    <x-tweaks />
 
     <x-ui.toaster />
 </body>

@@ -111,6 +111,8 @@ Route::get('/forms', function (Request $request) {
     return view('forms', ['opts' => $opts, 's' => $s, 'code' => implode("\n", $lines)]);
 })->name('forms');
 
+Route::view('/preview', 'preview')->name('preview');
+
 Route::view('/gallery', 'gallery')->name('gallery');
 
 Route::view('/choices', 'choices')->name('choices');

@@ -1,0 +1,130 @@
+/* Tweaks panel (playground only). Built from design-system tokens like everything else. */
+
+.tweaks {
+  position: fixed;
+  z-index: 50;
+  inset-block: 64px var(--space-4);
+  inset-inline-end: var(--space-4);
+  width: 300px;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-xlarge);
+  background-color: var(--bgColor-overlay, var(--bgColor-default));
+  color: var(--fgColor-default);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  animation: tweaks-in var(--duration-slow) var(--easing-out);
+}
+.tweaks[hidden] { display: none; }
+@keyframes tweaks-in {
+  from { opacity: 0; transform: translateX(12px); }
+}
+
+/* Toasts move left of the panel, so they never cover its buttons */
+html[data-tweaks-open] .toaster { inset-inline-end: calc(300px + 2 * var(--space-4)); }
+@media (max-width: 640px) { html[data-tweaks-open] .toaster { inset-block-end: calc(70vh + var(--space-4)); inset-inline-end: var(--space-4); } }
+
+/* Leave room so the page isn't hidden under the panel on wide screens */
+@media (min-width: 1200px) {
+  html[data-tweaks-open] .page { margin-inline-end: 316px; transition: margin var(--duration-base) var(--easing-out); }
+}
+
+.tweaks__header,
+.tweaks__footer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+}
+.tweaks__header { justify-content: space-between; box-shadow: inset 0 -1px 0 var(--borderColor-muted); }
+.tweaks__footer { box-shadow: inset 0 1px 0 var(--borderColor-muted); }
+
+.tweaks__title {
+  margin: 0;
+  font-size: var(--text-label-size);
+  font-weight: var(--fontWeight-semibold);
+}
+.tweaks__status { font-size: var(--text-caption-size); }
+
+.tweaks__body {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-2) var(--space-4) var(--space-4);
+}
+
+.tweaks__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-block: var(--space-4);
+}
+.tweaks__section + .tweaks__section { box-shadow: inset 0 1px 0 var(--borderColor-muted); }
+
+.tweaks__heading {
+  margin: 0;
+  font-size: var(--text-caption-size);
+  font-weight: var(--fontWeight-semibold);
+  color: var(--fgColor-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.tweaks__hint {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  font-size: var(--text-small-size);
+  color: var(--fgColor-muted);
+}
+
+/* Brand color */
+.tweaks__swatches { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
+.tweaks__swatch {
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--swatch);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.15), 0 0 0 1px var(--borderColor-muted);
+  cursor: pointer;
+  transition: transform var(--duration-instant) var(--easing-out), box-shadow var(--duration-fast) var(--easing-out);
+}
+.tweaks__swatch:hover { transform: scale(1.08); }
+.tweaks__swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--bgColor-overlay, var(--bgColor-default)), 0 0 0 4px var(--swatch); }
+
+.tweaks__color { display: flex; gap: var(--space-2); align-items: center; }
+.tweaks__picker {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: none;
+  cursor: pointer;
+}
+.tweaks__picker::-webkit-color-swatch-wrapper { padding: 0; }
+.tweaks__picker::-webkit-color-swatch { border: 0; border-radius: var(--radius-small); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.1); }
+.tweaks__picker::-moz-color-swatch { border: 0; border-radius: var(--radius-small); }
+
+/* Sliders */
+.tweaks__range { display: flex; flex-direction: column; gap: 6px; }
+.tweaks__label {
+  display: flex;
+  justify-content: space-between;
+  font-weight: var(--fontWeight-medium);
+}
+.tweaks__label output {
+  font-weight: var(--fontWeight-regular);
+  color: var(--fgColor-muted);
+  font-variant-numeric: tabular-nums;
+}
+.tweaks input[type="range"] {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--primary-bgColor);
+  cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .tweaks { inset: auto var(--space-2) var(--space-2); max-height: 70vh; width: auto; }
+}

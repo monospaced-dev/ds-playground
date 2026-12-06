@@ -1,0 +1,149 @@
+@php
+    $today = [
+        ['Maria Lopez', 'Color', 'Ana Reyes', '9:30 AM', '$85.00', 'success', 'Checked in'],
+        ['James Carter', 'Haircut', 'Leo Park', '10:15 AM', '$40.00', 'success', 'Confirmed'],
+        ['Priya Shah', 'Blowout', 'Ana Reyes', '11:00 AM', '$45.00', 'attention', 'Deposit due'],
+        ['Daniel Kim', 'Haircut', 'Sam Diaz', '1:30 PM', '$40.00', 'success', 'Confirmed'],
+        ['Sofia Rossi', 'Color and cut', 'Ana Reyes', '3:00 PM', '$125.00', 'neutral', 'Pending'],
+    ];
+@endphp
+
+<x-layout title="Preview">
+    <div class="preview-head">
+        <div>
+            <h1 class="page-title">Today at Downtown Studio</h1>
+            <p class="muted" style="margin: 0">Saturday, December 12 · 5 appointments · 3 stylists in</p>
+        </div>
+        <div class="row">
+            <x-ui.avatar-stack :names="['Ana Reyes', 'Leo Park', 'Sam Diaz']" size="small" />
+            <x-ui.button command="show-modal" commandfor="walk-in">
+                <x-slot:leading><x-icon.plus /></x-slot:leading>
+                Walk-in
+            </x-ui.button>
+            <x-ui.button variant="primary" href="{{ route('example') }}">New appointment</x-ui.button>
+        </div>
+    </div>
+
+    <x-ui.banner variant="attention" title="Priya’s deposit is due" dismissible style="margin-bottom: var(--space-5)">
+        Unpaid bookings are released 24 hours before the appointment.
+        <x-slot:actions>
+            <x-ui.button size="small" variant="primary" onclick="toast('Payment link sent to Priya')">Send payment link</x-ui.button>
+            <x-ui.button size="small" variant="ghost">Mark as paid</x-ui.button>
+        </x-slot:actions>
+    </x-ui.banner>
+
+    <div class="preview-stats">
+        @foreach ([['Booked today', '$335.00', '+12% vs last Sat', 'success'], ['Open slots', '4', 'Next at 12:00 PM', 'neutral'], ['No-shows this week', '1', 'Down from 3', 'success'], ['Waitlist', '6', '2 want today', 'primary']] as [$label, $value, $note, $tone])
+            <div class="card preview-stat">
+                <span class="muted preview-stat__label">{{ $label }}</span>
+                <span class="preview-stat__value">{{ $value }}</span>
+                <x-ui.badge :variant="$tone">{{ $note }}</x-ui.badge>
+            </div>
+        @endforeach
+    </div>
+
+    <div class="preview-grid">
+        <x-ui.table label="Today’s appointments" hover>
+            <x-slot:header>
+                <h2 class="table-bar__title">Schedule</h2>
+                <span class="table-bar__spacer"></span>
+                <x-ui.text-input type="search" size="small" name="q" aria-label="Search today’s appointments" placeholder="Search" style="width: 180px">
+                    <x-slot:leading><x-icon.search /></x-slot:leading>
+                </x-ui.text-input>
+            </x-slot:header>
+            <thead>
+                <tr>
+                    <th scope="col">Client</th>
+                    <th scope="col">Stylist</th>
+                    <th scope="col">Time</th>
+                    <th scope="col" class="is-numeric">Price</th>
+                    <th scope="col">Status</th>
+                    <th scope="col" class="is-shrink"><span class="sr-only">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach ($today as $i => [$client, $service, $stylist, $time, $price, $tone, $status])
+                    <tr>
+                        <td>
+                            <div class="cell-entity">
+                                <x-ui.avatar :name="$client" decorative />
+                                <div class="cell-entity__text">
+                                    <span class="cell-entity__name">{{ $client }}</span>
+                                    <span class="cell-entity__meta">{{ $service }}</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="cell-entity" style="gap: var(--space-2)">
+                                <x-ui.avatar :name="$stylist" size="small" decorative />
+                                {{ $stylist }}
+                            </div>
+                        </td>
+                        <td class="tabular-nums">{{ $time }}</td>
+                        <td class="is-numeric">{{ $price }}</td>
+                        <td><x-ui.badge :variant="$tone" dot>{{ $status }}</x-ui.badge></td>
+                        <td class="is-shrink">
+                            <x-ui.icon-button variant="ghost" size="small" aria-label="Actions for {{ $client }}" popovertarget="pv-{{ $i }}-menu"><x-icon.dots /></x-ui.icon-button>
+                            <x-ui.menu id="pv-{{ $i }}-menu" label="Actions for {{ $client }}" placement="bottom-end">
+                                <x-ui.menu-item onclick="toast('{{ $client }} checked in')">
+                                    <x-slot:icon><x-icon.check /></x-slot:icon>
+                                    Check in
+                                </x-ui.menu-item>
+                                <x-ui.menu-item onclick="toast('Reminder sent to {{ $client }}')">
+                                    <x-slot:icon><x-icon.bell /></x-slot:icon>
+                                    Send reminder
+                                </x-ui.menu-item>
+                                <x-ui.menu-divider />
+                                <x-ui.menu-item danger command="show-modal" commandfor="cancel-today">
+                                    <x-slot:icon><x-icon.trash /></x-slot:icon>
+                                    Cancel
+                                </x-ui.menu-item>
+                            </x-ui.menu>
+                        </td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </x-ui.table>
+
+        <div class="card card-pad stack" style="gap: var(--space-4)">
+            <h2 class="section-title" style="margin: 0">Quick booking</h2>
+            <x-ui.form-control label="Client" name="pv_client">
+                <x-ui.text-input placeholder="Search or add a client">
+                    <x-slot:leading><x-icon.user /></x-slot:leading>
+                </x-ui.text-input>
+            </x-ui.form-control>
+            <x-ui.form-control label="Service" name="pv_service">
+                <x-ui.select placeholder="Choose a service" :options="['Haircut', 'Color', 'Blowout', 'Consultation']" />
+            </x-ui.form-control>
+            <x-ui.choice-group label="Time" name="pv_time" layout="inline" selected="12:00">
+                <x-ui.radio value="12:00" label="12:00" />
+                <x-ui.radio value="14:30" label="2:30" />
+                <x-ui.radio value="16:00" label="4:00" />
+            </x-ui.choice-group>
+            <x-ui.toggle name="pv_remind" label="Text a reminder" checked />
+            <x-ui.button variant="primary" block onclick="toast('Booked for 12:00 PM')">Book</x-ui.button>
+        </div>
+    </div>
+
+    <x-ui.dialog id="walk-in" title="Add a walk-in" description="Fits the next open slot with whoever is free.">
+        <div class="stack" style="gap: var(--space-4)">
+            <x-ui.form-control label="Name" name="walkin_name">
+                <x-ui.text-input placeholder="Client name" />
+            </x-ui.form-control>
+            <x-ui.form-control label="Service" name="walkin_service">
+                <x-ui.select :options="['Haircut', 'Beard trim', 'Blowout']" />
+            </x-ui.form-control>
+        </div>
+        <x-slot:footer>
+            <x-ui.button command="close" commandfor="walk-in">Cancel</x-ui.button>
+            <x-ui.button variant="primary" command="close" commandfor="walk-in" onclick="toast('Walk-in added at 12:00 PM')">Add walk-in</x-ui.button>
+        </x-slot:footer>
+    </x-ui.dialog>
+
+    <x-ui.dialog id="cancel-today" tone="danger" size="small" title="Cancel this appointment?" description="The client gets a cancellation email and the slot opens up.">
+        <x-slot:footer>
+            <x-ui.button command="close" commandfor="cancel-today" autofocus>Keep it</x-ui.button>
+            <x-ui.button variant="danger" command="close" commandfor="cancel-today" onclick="toast('Appointment cancelled')">Cancel appointment</x-ui.button>
+        </x-slot:footer>
+    </x-ui.dialog>
+</x-layout>
