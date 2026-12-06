@@ -50,10 +50,13 @@
     // Checked state: after a failed submit, what the user picked wins
     $hasOld = request()->hasSession() && request()->session()->hasOldInput();
     if ($inGroup) {
-        $current = $hasOld ? old($key, []) : $selected;
-        $isChecked = $multiple
-            ? in_array((string) $value, array_map('strval', (array) $current), true)
-            : (string) $current === (string) $value && $current !== null;
+        if ($multiple) {
+            $current = $hasOld ? old($key, []) : $selected;
+            $isChecked = in_array((string) $value, array_map('strval', (array) $current), true);
+        } else {
+            $current = $hasOld ? old($key) : $selected;
+            $isChecked = is_scalar($current) && (string) $current === (string) $value;
+        }
     } elseif ($hasOld && $key !== null) {
         $isChecked = $kind === 'radio'
             ? (string) old($key) === (string) $value
