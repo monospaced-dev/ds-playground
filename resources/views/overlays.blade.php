@@ -40,6 +40,19 @@
             <p class="muted" style="margin-bottom: 0">A form on the right, filters on the left, and one drawer that loads any appointment from the server: placeholder lines while it loads, and Try again if it fails. On a phone, drawers come up from the bottom.</p>
         </section>
 
+        <section class="card card--padded" aria-labelledby="palette-title">
+            <h2 class="section-title" id="palette-title">Command palette</h2>
+            <div class="row">
+                <x-ui.button command="show-modal" commandfor="palette">
+                    <x-slot:leading><x-icon.search /></x-slot:leading>
+                    Search or jump to…
+                    <x-slot:trailing><kbd>⌘K</kbd></x-slot:trailing>
+                </x-ui.button>
+                <span class="muted" style="font-size: var(--text-small-size)">Or press ⌘K (Ctrl+K) on any page.</span>
+            </div>
+            <p class="muted" style="margin-bottom: 0">Type a page (<code>cal</code>), an action (<code>dark</code>), a client (<code>maria</code>, <code>jose</code>) or a phone number (<code>0142</code>). Arrow keys move, Enter goes. Pages you open show up under Recent next time.</p>
+        </section>
+
         <section class="card card--padded" aria-labelledby="tooltip-title">
             <h2 class="section-title" id="tooltip-title">Tooltip</h2>
             <div class="tt-row">

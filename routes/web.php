@@ -323,6 +323,56 @@ Route::post('/board/move', function (Request $request) {
     ]);
 })->name('board.move');
 
+// The command palette's search: today's appointments and clients, matching name or phone
+Route::get('/search', function (Request $request) {
+    $q = \Illuminate\Support\Str::lower(\Illuminate\Support\Str::ascii(trim((string) $request->query('q'))));
+    if ($q === '') {
+        return response()->json([]);
+    }
+    usleep(150_000);
+    $avatar = fn ($name) => ['initials' => \Monospaced\DesignSystem\Avatar::initials($name), 'tint' => \Monospaced\DesignSystem\Avatar::tint($name)];
+    $appointments = collect(\App\Support\DemoDay::all())
+        ->filter(fn ($a) => str_contains(\Illuminate\Support\Str::lower(\Illuminate\Support\Str::ascii($a['client'].' '.$a['service'])), $q))
+        ->map(fn ($a) => ['group' => 'Today’s appointments', 'label' => $a['client'], 'description' => "{$a['service']} · {$a['time']} · ".\App\Support\BookingStatus::label($a['status']), 'href' => route('appointments.show', $a['id']), 'avatar' => $avatar($a['client'])]);
+    $clients = collect(\App\Support\DemoClients::search($q, 5))
+        ->map(fn ($c) => ['group' => 'Clients', 'label' => $c['label'], 'description' => $c['description'], 'action' => 'client', 'avatar' => $avatar($c['label'])]);
+
+    return response()->json($appointments->values()->concat($clients)->all());
+})->name('search');
+
+// File upload, one file at a time as it's chosen. Nothing is kept: the playground has no
+// storage to clean up, so this checks the file and answers with an id, like a real one would.
+Route::post('/uploads', function (Request $request) {
+    $request->validate(['file' => ['required', 'file', 'image', 'max:2048']], [
+        'file.image' => 'That’s not an image.',
+        'file.max' => 'Too big. 2 MB at most.',
+    ]);
+    usleep(600_000); // "Processing…"
+
+    return response()->json([
+        'id' => substr(sha1_file($request->file('file')->getRealPath()), 0, 12),
+        'name' => $request->file('file')->getClientOriginalName(),
+    ]);
+})->name('uploads.store');
+
+// File upload, posted with the form
+Route::post('/forms/files', function (Request $request) {
+    $data = $request->validate([
+        'photo' => ['required', 'string', 'max:40'],
+        'documents' => ['required', 'array', 'max:3'],
+        'documents.*' => ['file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
+    ], [
+        'photo.required' => 'Add a profile photo.',
+        'documents.required' => 'Add at least one document. Files you chose before need choosing again.',
+        'documents.max' => 'Three documents at most.',
+        'documents.*.mimes' => 'Documents have to be PDF, JPG or PNG.',
+        'documents.*.max' => 'Each document can be 5 MB at most.',
+    ]);
+    $names = collect($request->file('documents'))->map->getClientOriginalName()->implode(', ');
+
+    return redirect()->to(route('forms').'#files-title')->with('toast', 'Received '.count($data['documents']).' '.\Illuminate\Support\Str::plural('document', count($data['documents'])).": {$names}");
+})->name('forms.files');
+
 Route::view('/calendar', 'calendar')->name('calendar');
 
 // One day's open times, for the booking calendar. A short pause so the placeholders show.

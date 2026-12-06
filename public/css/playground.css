@@ -213,3 +213,8 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 5px; border-radius: v
 .tt-info:focus-visible { outline: 2px solid var(--focus-outlineColor); }
 
 .appt-details { margin-bottom: var(--space-6); }
+
+/* ---- file upload demo ---- */
+.fu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: var(--space-5); align-items: start; }
+.fu-actions { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.btn kbd { margin-left: 4px; padding: 0 4px; border-radius: 3px; background: color-mix(in oklab, currentColor 10%, transparent); font: inherit; font-size: var(--text-caption-size); color: var(--fgColor-muted); }

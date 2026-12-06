@@ -83,7 +83,7 @@ class TabsTest extends TestCase
     {
         $page = $this->flatten($this->get('/preview')->getContent());
         $this->assertStringContainsString('role="radiogroup" aria-label="Color mode"', $page);
-        $this->assertSame(3, substr_count($page, 'data-theme-option='));
+        $this->assertSame(3, preg_match_all('/<input type="radio"[^>]*data-theme-option=/', $page));
 
         $panel = $this->flatten($this->get('/appointments/3')->getContent());
         $this->assertStringContainsString('<div class="tabs appt-tabs" id="appt-3" data-tabs>', $panel);

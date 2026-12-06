@@ -155,6 +155,29 @@
         </div>
     </section>
 
+
+    <section class="card card--padded" aria-labelledby="files-title" style="margin-top: var(--space-5)">
+        <h2 class="section-title" id="files-title">File upload</h2>
+        <form method="POST" action="{{ route('forms.files') }}" enctype="multipart/form-data" class="fu-grid" novalidate>
+            @csrf
+            <x-ui.form-control label="Profile photo" name="photo" hint="Uploads as soon as you choose it.">
+                <x-ui.file-upload accept="image/*" types="An image" :max-size="2" :upload="route('uploads.store')" />
+            </x-ui.form-control>
+            <x-ui.form-control label="Documents" name="documents" hint="Sent when you press Save.">
+                <x-ui.file-upload multiple accept=".pdf,image/jpeg,image/png" types="PDF, JPG or PNG" :max-size="5" :max-files="3" />
+            </x-ui.form-control>
+            <div class="fu-actions">
+                <x-ui.button type="submit" variant="primary">Save</x-ui.button>
+                <span class="muted" style="font-size: var(--text-small-size)">Try a file over the limit, a fourth document, or a .txt. Save with nothing to see the errors.</span>
+            </div>
+        </form>
+        <div class="fu-grid" style="margin-top: var(--space-5)">
+            <x-ui.form-control label="Disabled" name="fu_disabled" disabled>
+                <x-ui.file-upload />
+            </x-ui.form-control>
+        </div>
+    </section>
+
     <script>
         (() => {
             const form = document.getElementById('controls');

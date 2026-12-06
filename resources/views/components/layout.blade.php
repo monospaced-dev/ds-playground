@@ -53,6 +53,7 @@
         </nav>
 
         <div class="header-end">
+            <x-ui.icon-button variant="ghost" size="small" aria-label="Search" data-tooltip-shortcut="⌘K" command="show-modal" commandfor="palette"><x-icon.search /></x-ui.icon-button>
             <x-ui.button variant="ghost" size="small" data-tweaks-toggle aria-controls="tweaks" aria-expanded="false">
                 <x-slot:leading>
                     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2.5 4.5h6M11.5 4.5h2M2.5 11.5h2M7.5 11.5h6"/><circle cx="10" cy="4.5" r="1.5"/><circle cx="6" cy="11.5" r="1.5"/></svg>
@@ -70,6 +71,40 @@
     <main class="page">
         {{ $slot }}
     </main>
+
+
+    {{-- Search and commands on every page: ⌘K, or the search button in the header --}}
+    <x-ui.command-palette id="palette" :source="route('search')" :items="[
+                ['group' => 'Pages', 'label' => 'Preview', 'description' => 'Today at Downtown Studio', 'href' => route('preview'), 'icon' => 'monitor'],
+                ['group' => 'Pages', 'label' => 'Buttons', 'description' => 'Button playground', 'href' => route('playground'), 'icon' => 'plus'],
+                ['group' => 'Pages', 'label' => 'Forms', 'description' => 'Text inputs, selects, file upload', 'href' => route('forms'), 'icon' => 'list'],
+                ['group' => 'Pages', 'label' => 'Combobox', 'description' => 'Search and pick', 'href' => route('combobox'), 'icon' => 'search'],
+                ['group' => 'Pages', 'label' => 'Choices', 'description' => 'Checkboxes, radios, toggles', 'href' => route('choices'), 'icon' => 'check'],
+                ['group' => 'Pages', 'label' => 'Feedback', 'description' => 'Banners, toasts, empty states, loading', 'href' => route('feedback'), 'icon' => 'bell'],
+                ['group' => 'Pages', 'label' => 'Overlays', 'description' => 'Dialogs, drawers, menus, tooltips', 'href' => route('overlays'), 'icon' => 'copy'],
+                ['group' => 'Pages', 'label' => 'Navigation', 'description' => 'Tabs, segmented control, stepper, pagination', 'href' => route('tabs'), 'icon' => 'columns'],
+                ['group' => 'Pages', 'label' => 'Data', 'description' => 'Tables, badges, avatars', 'href' => route('data'), 'icon' => 'list'],
+                ['group' => 'Pages', 'label' => 'Calendar', 'description' => 'Booking, schedules, time slots', 'href' => route('calendar'), 'icon' => 'calendar'],
+                ['group' => 'Pages', 'label' => 'Board', 'description' => 'Kanban and activity', 'href' => route('board'), 'icon' => 'columns'],
+                ['group' => 'Pages', 'label' => 'Gallery', 'description' => 'Every button', 'href' => route('gallery'), 'icon' => 'plus'],
+                ['group' => 'Pages', 'label' => 'Example', 'description' => 'A whole booking form', 'href' => route('example'), 'icon' => 'file'],
+                ['group' => 'Actions', 'label' => 'New appointment', 'href' => route('example'), 'icon' => 'plus', 'keywords' => 'book booking create'],
+                ['group' => 'Actions', 'label' => 'Switch to dark mode', 'action' => 'theme-dark', 'icon' => 'moon', 'keywords' => 'theme night'],
+                ['group' => 'Actions', 'label' => 'Switch to light mode', 'action' => 'theme-light', 'icon' => 'sun', 'keywords' => 'theme day'],
+                ['group' => 'Actions', 'label' => 'Open Tweaks', 'action' => 'tweaks', 'icon' => 'columns', 'keywords' => 'radius color settings'],
+            ]" />
+    <script>
+        document.addEventListener("command:run", (event) => {
+            const { action, item } = event.detail;
+            if (action === "theme-dark" || action === "theme-light") {
+                document.querySelector(`[data-theme-option="${action.slice(6)}"]`)?.click();
+            } else if (action === "tweaks") {
+                document.querySelector("[data-tweaks-toggle]")?.click();
+            } else if (action === "client") {
+                toast(`Opened ${item.label}`);
+            }
+        });
+    </script>
 
     <x-tweaks />
 
