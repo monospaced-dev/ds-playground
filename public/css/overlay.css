@@ -26,6 +26,11 @@
   box-shadow: var(--shadow-lg);
   overflow: hidden;
 
+  /* The layout lives on the base rule, not on [open], so the dialog keeps its
+     shape while it animates out (display stays flex until the exit finishes) */
+  display: flex;
+  flex-direction: column;
+
   /* closed state, and the state it animates in from / out to */
   opacity: 0;
   transform: translateY(8px) scale(0.98);
@@ -35,9 +40,11 @@
     overlay var(--duration-slow) allow-discrete,
     display var(--duration-slow) allow-discrete;
 }
+/* ...which means closed dialogs have to be hidden explicitly */
+.dialog:not([open]) {
+  display: none;
+}
 .dialog[open] {
-  display: flex;
-  flex-direction: column;
   opacity: 1;
   transform: none;
 }

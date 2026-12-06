@@ -322,8 +322,8 @@ document.addEventListener("DOMContentLoaded", () => {
       position(menu);
       enabled(menu)[0]?.focus();
     } else {
-      menu.style.removeProperty("left");
-      menu.style.removeProperty("top");
+      // Keep left/top: the menu is still fading out where it was. Clearing them
+      // here made it jump to the top-left corner for the length of the exit.
       // Return focus to the button, unless the person already moved it somewhere useful
       if (invoker && (!document.activeElement || document.activeElement === document.body || menu.contains(document.activeElement))) {
         invoker.focus();
