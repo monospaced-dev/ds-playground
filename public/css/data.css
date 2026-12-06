@@ -1,0 +1,351 @@
+/* ==========================================================================
+   Data display: Badge, Avatar, Table
+   Requires tokens.css.
+   ========================================================================== */
+
+/* ---- Badge -------------------------------------------------------------------- */
+
+.badge {
+  --badge-bg: var(--bgColor-muted);
+  --badge-fg: var(--fgColor-muted);
+  --badge-ring: var(--borderColor-default);
+  --badge-dot: var(--neutral-8);
+
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 20px;
+  padding-inline: 7px;
+  border-radius: var(--radius-full);
+  background-color: var(--badge-bg);
+  color: var(--badge-fg);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--badge-ring) 45%, transparent);
+  font-size: var(--text-caption-size);
+  line-height: 1;
+  font-weight: var(--fontWeight-medium);
+  white-space: nowrap;
+  vertical-align: middle;
+  font-variant-numeric: tabular-nums;
+}
+.badge--primary   { --badge-bg: var(--accent-bgColor-muted);    --badge-fg: var(--accent-fgColor);    --badge-ring: var(--primary-6);           --badge-dot: var(--primary-8); }
+.badge--success   { --badge-bg: var(--success-bgColor-muted);   --badge-fg: var(--success-fgColor);   --badge-ring: var(--success-borderColor);   --badge-dot: var(--success-8); }
+.badge--attention { --badge-bg: var(--attention-bgColor-muted); --badge-fg: var(--attention-fgColor); --badge-ring: var(--attention-borderColor); --badge-dot: var(--attention-7); }
+.badge--danger    { --badge-bg: var(--danger-bgColor-muted);    --badge-fg: var(--danger-fgColor);    --badge-ring: var(--danger-borderColor);    --badge-dot: var(--danger-8); }
+.badge--info      { --badge-bg: var(--info-bgColor-muted);      --badge-fg: var(--info-fgColor);      --badge-ring: var(--info-borderColor);      --badge-dot: var(--info-8); }
+
+.badge--large {
+  height: 24px;
+  padding-inline: 9px;
+  font-size: var(--text-small-size);
+}
+
+/* Solid: for a single count or "New" that has to catch the eye */
+.badge--solid {
+  --badge-bg: var(--primary-bgColor);
+  --badge-fg: var(--primary-fgColor);
+  box-shadow: none;
+}
+
+.badge__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background-color: var(--badge-dot);
+  flex-shrink: 0;
+}
+
+/* ---- Avatar --------------------------------------------------------------------- */
+
+.avatar {
+  --avatar-size: 32px;
+  --avatar-bg: var(--neutral-3);
+  --avatar-fg: var(--neutral-11);
+
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: var(--avatar-size);
+  height: var(--avatar-size);
+  border-radius: var(--radius-full);
+  background-color: var(--avatar-bg);
+  color: var(--avatar-fg);
+  /* a hairline inside the edge, so photos with light backgrounds keep their shape */
+  box-shadow: inset 0 0 0 1px rgb(var(--shadow-color) / 0.08);
+  font-size: calc(var(--avatar-size) * 0.38);
+  font-weight: var(--fontWeight-semibold);
+  letter-spacing: 0.01em;
+  line-height: 1;
+  user-select: none;
+  vertical-align: middle;
+}
+.avatar--xsmall { --avatar-size: 20px; }
+.avatar--small  { --avatar-size: 24px; }
+.avatar--medium { --avatar-size: 32px; }
+.avatar--large  { --avatar-size: 40px; }
+.avatar--xlarge { --avatar-size: 56px; }
+
+/* Squares are for things (a salon, a team), circles for people */
+.avatar--square { border-radius: calc(var(--avatar-size) * 0.25); }
+
+/* Six tints picked by a hash of the name, so a person keeps their color everywhere */
+.avatar--tint-0 { --avatar-bg: var(--primary-3);   --avatar-fg: var(--primary-11); }
+.avatar--tint-1 { --avatar-bg: var(--info-3);      --avatar-fg: var(--info-11); }
+.avatar--tint-2 { --avatar-bg: var(--success-3);   --avatar-fg: var(--success-11); }
+.avatar--tint-3 { --avatar-bg: var(--attention-3); --avatar-fg: var(--attention-11); }
+.avatar--tint-4 { --avatar-bg: var(--danger-3);    --avatar-fg: var(--danger-11); }
+.avatar--tint-5 { --avatar-bg: var(--neutral-3);   --avatar-fg: var(--neutral-11); }
+
+.avatar__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+
+.avatar__status {
+  position: absolute;
+  inset-inline-end: -1px;
+  inset-block-end: -1px;
+  width: max(8px, calc(var(--avatar-size) * 0.28));
+  height: max(8px, calc(var(--avatar-size) * 0.28));
+  border-radius: var(--radius-full);
+  background-color: var(--neutral-7);
+  box-shadow: 0 0 0 2px var(--avatar-ring, var(--bgColor-default));
+}
+.avatar__status--available { background-color: var(--success-8); }
+.avatar__status--busy      { background-color: var(--danger-8); }
+.avatar__status--away      { background-color: var(--attention-7); }
+
+/* Stack: overlapping avatars, each cut out from the one behind with a ring */
+.avatar-stack {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+}
+.avatar-stack > .avatar {
+  box-shadow: 0 0 0 2px var(--avatar-ring, var(--bgColor-default));
+}
+.avatar-stack > .avatar + .avatar {
+  margin-inline-start: calc(var(--avatar-size) * -0.2);
+}
+.avatar-stack__more {
+  --avatar-bg: var(--bgColor-muted);
+  --avatar-fg: var(--fgColor-muted);
+  font-size: calc(var(--avatar-size) * 0.34);
+}
+
+/* ---- Table ---------------------------------------------------------------------- */
+
+.table-wrap {
+  position: relative;
+  border-radius: var(--radius-large);
+  background-color: var(--bgColor-default);
+  box-shadow: 0 0 0 1px var(--borderColor-muted);
+  overflow: hidden;
+}
+
+/* Horizontal scroll on narrow screens, with a fading edge so it's obvious there's more */
+.table-scroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  background:
+    linear-gradient(to right, var(--bgColor-default) 30%, transparent) left / 24px 100% no-repeat local,
+    linear-gradient(to left, var(--bgColor-default) 30%, transparent) right / 24px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgb(var(--shadow-color) / 0.12), transparent) left / 10px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgb(var(--shadow-color) / 0.12), transparent) right / 10px 100% no-repeat scroll;
+}
+
+.table {
+  --cell-py: 10px;
+  --cell-px: var(--space-4);
+
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--text-body-size);
+  line-height: var(--text-body-lineHeight);
+  color: var(--fgColor-default);
+}
+.table--compact {
+  --cell-py: 6px;
+  --cell-px: var(--space-3);
+}
+
+.table caption {
+  padding: var(--space-3) var(--cell-px);
+  text-align: start;
+  font-weight: var(--fontWeight-semibold);
+}
+
+.table th,
+.table td {
+  padding: var(--cell-py) var(--cell-px);
+  text-align: start;
+  vertical-align: middle;
+  box-shadow: inset 0 -1px 0 var(--borderColor-muted);
+}
+.table tbody tr:last-child > * {
+  box-shadow: none;
+}
+
+.table thead th {
+  height: 36px;
+  padding-block: 0;
+  background-color: var(--bgColor-inset);
+  color: var(--fgColor-muted);
+  font-size: var(--text-caption-size);
+  font-weight: var(--fontWeight-medium);
+  white-space: nowrap;
+}
+.table--sticky thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+/* Numbers line up on the right, digit under digit */
+.table .is-numeric {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.table .is-shrink {
+  width: 1%;
+  white-space: nowrap;
+}
+.table .is-muted {
+  color: var(--fgColor-muted);
+}
+
+/* Row hover and selection */
+.table tbody tr {
+  transition: background-color var(--duration-fast) var(--easing-out);
+}
+@media (hover: hover) {
+  .table--hover tbody tr:hover {
+    background-color: color-mix(in oklab, var(--fgColor-default) 3%, transparent);
+  }
+}
+.table tbody tr[aria-selected="true"] {
+  background-color: color-mix(in oklab, var(--accent-bgColor-muted) 45%, transparent);
+}
+
+/* Sortable header: the whole cell is the button */
+.th-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline: -6px;
+  padding: 4px 6px;
+  border-radius: var(--radius-small);
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  transition: background-color var(--duration-fast) var(--easing-out), color var(--duration-fast) var(--easing-out);
+}
+.th-sort:hover {
+  background-color: color-mix(in oklab, var(--fgColor-default) 6%, transparent);
+  color: var(--fgColor-default);
+}
+.th-sort__icon {
+  width: 12px;
+  height: 12px;
+  opacity: 0.45;
+}
+th[aria-sort="ascending"] .th-sort,
+th[aria-sort="descending"] .th-sort {
+  color: var(--fgColor-default);
+}
+th[aria-sort="ascending"] .th-sort__icon,
+th[aria-sort="descending"] .th-sort__icon {
+  opacity: 1;
+}
+th.is-numeric .th-sort {
+  flex-direction: row-reverse;
+}
+
+/* A person or thing in a cell: avatar, name, and a muted second line */
+.cell-entity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.cell-entity__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.cell-entity__name {
+  font-weight: var(--fontWeight-medium);
+  white-space: nowrap;
+}
+.cell-entity__meta {
+  font-size: var(--text-small-size);
+  line-height: var(--text-small-lineHeight);
+  color: var(--fgColor-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Header and footer bars around the table */
+.table-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 52px;
+  padding: var(--space-2) var(--space-4);
+}
+.table-bar + .table-scroll,
+.table-scroll + .table-bar {
+  box-shadow: inset 0 1px 0 var(--borderColor-muted);
+}
+.table-bar__spacer { flex: 1; }
+.table-bar__title {
+  margin: 0;
+  font-size: var(--text-label-size);
+  font-weight: var(--fontWeight-semibold);
+}
+
+/* Bulk actions replace the bar's content while rows are selected */
+.table-bulk {
+  display: none;
+}
+.table-wrap[data-selected] .table-bulk {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+  animation: bulk-in var(--duration-base) var(--easing-out);
+}
+.table-bar__default {
+  display: contents; /* its children sit directly in the bar's flex row */
+}
+.table-wrap[data-selected] .table-bar__default {
+  display: none;
+}
+.table-bulk__count {
+  white-space: nowrap;
+}
+@keyframes bulk-in {
+  from { opacity: 0; transform: translateY(-2px); }
+}
+
+/* Empty state, inside the table so the headers still explain what would be here */
+.table-empty td {
+  padding: var(--space-9) var(--space-4);
+  text-align: center;
+}
+.table-empty__title {
+  margin: 0 0 4px;
+  font-weight: var(--fontWeight-semibold);
+}
+.table-empty__body {
+  margin: 0 auto var(--space-4);
+  max-width: 40ch;
+  color: var(--fgColor-muted);
+}

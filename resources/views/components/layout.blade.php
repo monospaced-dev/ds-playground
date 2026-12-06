@@ -21,6 +21,7 @@
     <link rel="stylesheet" href="/css/choice.css">
     <link rel="stylesheet" href="/css/feedback.css">
     <link rel="stylesheet" href="/css/overlay.css">
+    <link rel="stylesheet" href="/css/data.css">
     <link rel="stylesheet" href="/css/playground.css">
     <script src="/js/ds.js" defer></script>
 </head>
@@ -37,6 +38,7 @@
             <a href="{{ route('choices') }}" @if (request()->routeIs('choices')) aria-current="page" @endif>Choices</a>
             <a href="{{ route('feedback') }}" @if (request()->routeIs('feedback')) aria-current="page" @endif>Feedback</a>
             <a href="{{ route('overlays') }}" @if (request()->routeIs('overlays')) aria-current="page" @endif>Overlays</a>
+            <a href="{{ route('data') }}" @if (request()->routeIs('data')) aria-current="page" @endif>Data</a>
             <a href="{{ route('gallery') }}" @if (request()->routeIs('gallery')) aria-current="page" @endif>Gallery</a>
             <a href="{{ route('example') }}" @if (request()->routeIs('example')) aria-current="page" @endif>Example</a>
         </nav>

@@ -156,6 +156,51 @@ Route::post('/overlays/reschedule', function (Request $request) {
     return redirect()->route('overlays')->with('toast', "Moved to {$when}");
 })->name('overlays.reschedule');
 
+/*
+| Data page: a small in-memory list of appointments, sorted and filtered through
+| the query string the same way a real controller would query the database.
+*/
+Route::get('/data', function (Request $request) {
+    $stylists = ['Ana Reyes', 'Leo Park', 'Sam Diaz'];
+    $rows = collect([
+        ['Maria Lopez', 'maria@example.com', 'Color', 0, '2026-12-10 14:30', 85, 'confirmed'],
+        ['James Carter', 'james.c@example.com', 'Haircut', 1, '2026-12-10 16:00', 40, 'confirmed'],
+        ['Priya Shah', 'priya@example.com', 'Blowout', 0, '2026-12-11 10:15', 45, 'pending'],
+        ['Daniel Kim', 'dkim@example.com', 'Haircut', 2, '2026-12-11 11:30', 40, 'pending'],
+        ['Sofia Rossi', 'sofia.rossi@example.com', 'Color and cut', 0, '2026-12-11 13:00', 125, 'confirmed'],
+        ['Marcus Johnson', 'marcus@example.com', 'Beard trim', 1, '2026-12-09 09:00', 20, 'completed'],
+        ['Elena Petrova', 'elena.p@example.com', 'Highlights', 0, '2026-12-09 12:00', 140, 'completed'],
+        ['Noah Williams', 'noah.w@example.com', 'Haircut', 2, '2026-12-08 15:30', 40, 'cancelled'],
+        ['Aisha Bello', 'aisha@example.com', 'Consultation', 0, '2026-12-12 09:30', 0, 'pending'],
+        ['Tom Becker', 'tom.becker@example.com', 'Blowout', 1, '2026-12-12 14:00', 45, 'confirmed'],
+    ])->map(fn ($r, $i) => [
+        'id' => $i + 1,
+        'client' => $r[0],
+        'email' => $r[1],
+        'service' => $r[2],
+        'stylist' => $stylists[$r[3]],
+        'when' => Carbon::parse($r[4]),
+        'price' => $r[5],
+        'status' => $r[6],
+    ]);
+
+    $statuses = ['all', 'confirmed', 'pending', 'completed', 'cancelled', 'no_show'];
+    $status = in_array($request->query('status'), $statuses, true) ? $request->query('status') : 'all';
+    if ($status !== 'all') {
+        $rows = $rows->where('status', $status);
+    }
+
+    $sort = in_array($request->query('sort'), ['client', 'when', 'price', 'status'], true) ? $request->query('sort') : 'when';
+    $rows = $rows->sortBy(fn ($r) => $r[$sort] instanceof Carbon ? $r[$sort]->timestamp : $r[$sort], SORT_NATURAL | SORT_FLAG_CASE, $request->query('dir') === 'desc')->values();
+
+    return view('data', [
+        'rows' => $rows,
+        'status' => $status,
+        'statuses' => $statuses,
+        'compact' => $request->query('density') === 'compact',
+    ]);
+})->name('data');
+
 Route::view('/example', 'example')->name('example');
 
 Route::post('/example', function (Request $request) {

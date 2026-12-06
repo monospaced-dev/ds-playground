@@ -386,3 +386,61 @@ document.addEventListener("DOMContentLoaded", () => {
     if (item && document.activeElement !== item && item.getAttribute("aria-disabled") !== "true") item.focus({ preventScroll: true });
   });
 })();
+
+// ---- tables: row selection ------------------------------------------------------
+// <x-ui.table selectable>: checkboxes with data-select-row in each row, one with
+// data-select-all in the header. Selected rows get aria-selected; the frame gets
+// data-selected so the bulk-action bar shows, with a live count.
+(function () {
+  function sync(wrap) {
+    const rows = [...wrap.querySelectorAll("input[data-select-row]:not(:disabled)")];
+    const checked = rows.filter((c) => c.checked);
+    rows.forEach((c) => c.closest("tr")?.setAttribute("aria-selected", String(c.checked)));
+
+    const all = wrap.querySelector("input[data-select-all]");
+    if (all) {
+      all.checked = rows.length > 0 && checked.length === rows.length;
+      all.indeterminate = checked.length > 0 && checked.length < rows.length;
+    }
+    wrap.toggleAttribute("data-selected", checked.length > 0);
+    const count = wrap.querySelector("[data-selected-count]");
+    if (count) count.textContent = checked.length;
+  }
+
+  document.addEventListener("change", (event) => {
+    const wrap = event.target.closest("[data-table-select]");
+    if (!wrap) return;
+    if (event.target.matches("[data-select-all]")) {
+      wrap.querySelectorAll("input[data-select-row]:not(:disabled)").forEach((c) => (c.checked = event.target.checked));
+    }
+    if (event.target.matches("[data-select-all], [data-select-row]")) sync(wrap);
+  });
+
+  // Shift-click a row checkbox to select the range from the last one you clicked
+  let last = null;
+  document.addEventListener("click", (event) => {
+    const box = event.target.closest("input[data-select-row]");
+    if (!box) return;
+    const wrap = box.closest("[data-table-select]");
+    if (event.shiftKey && last && last !== box && wrap.contains(last)) {
+      const rows = [...wrap.querySelectorAll("input[data-select-row]:not(:disabled)")];
+      const [a, b] = [rows.indexOf(last), rows.indexOf(box)].sort((x, y) => x - y);
+      rows.slice(a, b + 1).forEach((c) => (c.checked = box.checked));
+      sync(wrap);
+    }
+    last = box;
+  });
+
+  // "Clear selection" buttons inside the bulk bar
+  document.addEventListener("click", (event) => {
+    const clear = event.target.closest("[data-select-clear]");
+    if (!clear) return;
+    const wrap = clear.closest("[data-table-select]");
+    wrap.querySelectorAll("input[data-select-row]").forEach((c) => (c.checked = false));
+    sync(wrap);
+    wrap.querySelector("input[data-select-all]")?.focus();
+  });
+
+  // Browsers restore checkbox state on back/forward; reflect it
+  window.addEventListener("pageshow", () => document.querySelectorAll("[data-table-select]").forEach(sync));
+})();

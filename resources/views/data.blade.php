@@ -1,0 +1,182 @@
+@php
+    $badge = [
+        'confirmed' => ['success', 'Confirmed'],
+        'pending' => ['attention', 'Pending'],
+        'completed' => ['neutral', 'Completed'],
+        'cancelled' => ['danger', 'Cancelled'],
+        'no_show' => ['danger', 'No-show'],
+    ];
+    $filterLabels = ['all' => 'All', 'confirmed' => 'Confirmed', 'pending' => 'Pending', 'completed' => 'Completed', 'cancelled' => 'Cancelled', 'no_show' => 'No-show'];
+@endphp
+
+<x-layout title="Data">
+    <h1 class="page-title">Table, badge and avatar</h1>
+    <p class="page-lead">For lists people scan all day. Numbers line up, status reads at a glance, and every person keeps the same color everywhere they appear.</p>
+
+    <div class="stack">
+        <section class="card card-pad">
+            <h2 class="section-title">Badge</h2>
+            <div class="row" style="margin-bottom: var(--space-4)">
+                <x-ui.badge>Neutral</x-ui.badge>
+                <x-ui.badge variant="primary">Primary</x-ui.badge>
+                <x-ui.badge variant="success">Success</x-ui.badge>
+                <x-ui.badge variant="attention">Attention</x-ui.badge>
+                <x-ui.badge variant="danger">Danger</x-ui.badge>
+                <x-ui.badge variant="info">Info</x-ui.badge>
+            </div>
+            <div class="row" style="margin-bottom: var(--space-4)">
+                <x-ui.badge variant="success" dot>Confirmed</x-ui.badge>
+                <x-ui.badge variant="attention" dot>Pending</x-ui.badge>
+                <x-ui.badge dot>Completed</x-ui.badge>
+                <x-ui.badge variant="danger" dot>No-show</x-ui.badge>
+                <x-ui.badge variant="info" size="large">Large</x-ui.badge>
+            </div>
+            <div class="row">
+                <span>Inbox <x-ui.badge solid>3</x-ui.badge></span>
+                <span>Waitlist <x-ui.badge>12</x-ui.badge></span>
+                <span>Gift cards <x-ui.badge variant="primary">New</x-ui.badge></span>
+            </div>
+        </section>
+
+        <section class="card card-pad">
+            <h2 class="section-title">Avatar</h2>
+            <div class="row" style="margin-bottom: var(--space-4)">
+                @foreach (['xsmall', 'small', 'medium', 'large', 'xlarge'] as $size)
+                    <x-ui.avatar name="Maria Lopez" :size="$size" />
+                @endforeach
+            </div>
+            <div class="row" style="margin-bottom: var(--space-4)">
+                @foreach (['Ana Reyes', 'Leo Park', 'Sam Diaz', 'Priya Shah', 'James Carter', 'Elena Petrova', 'Tom Becker'] as $name)
+                    <x-ui.avatar :name="$name" size="large" />
+                @endforeach
+            </div>
+            <div class="row">
+                <x-ui.avatar name="Ana Reyes" size="large" status="available" />
+                <x-ui.avatar name="Leo Park" size="large" status="busy" />
+                <x-ui.avatar name="Sam Diaz" size="large" status="away" />
+                <x-ui.avatar name="Downtown Studio" size="large" square />
+                <x-ui.avatar name="Photo that fails" src="/img/missing.jpg" size="large" />
+                <span style="margin-inline-start: var(--space-4)"></span>
+                <x-ui.avatar-stack :names="['Ana Reyes', 'Leo Park', 'Sam Diaz', 'Priya Shah', 'James Carter']" max="3" />
+            </div>
+        </section>
+
+        <section>
+            <x-ui.table label="Appointments" hover selectable :density="$compact ? 'compact' : 'default'">
+                <x-slot:header>
+                    <h2 class="table-bar__title">Appointments</h2>
+                    <nav class="segmented" aria-label="Filter by status" style="margin-inline-start: var(--space-2)">
+                        @foreach ($filterLabels as $key => $text)
+                            <x-ui.button variant="ghost" size="small"
+                                :href="request()->fullUrlWithQuery(['status' => $key === 'all' ? null : $key])"
+                                :aria-current="$status === $key ? 'page' : null">{{ $text }}</x-ui.button>
+                        @endforeach
+                    </nav>
+                    <span class="table-bar__spacer"></span>
+                    <x-ui.button variant="ghost" size="small" :href="request()->fullUrlWithQuery(['density' => $compact ? null : 'compact'])">
+                        {{ $compact ? 'Comfortable' : 'Compact' }}
+                    </x-ui.button>
+                    <x-ui.button variant="primary" size="small">
+                        <x-slot:leading><x-icon.plus /></x-slot:leading>
+                        New appointment
+                    </x-ui.button>
+                </x-slot:header>
+
+                <x-slot:bulk>
+                    <x-ui.button size="small" onclick="toast('Reminders sent')">
+                        <x-slot:leading><x-icon.bell /></x-slot:leading>
+                        Send reminders
+                    </x-ui.button>
+                    <x-ui.button size="small" variant="danger" command="show-modal" commandfor="bulk-cancel">Cancel</x-ui.button>
+                    <x-ui.button size="small" variant="ghost" data-select-clear>Clear</x-ui.button>
+                </x-slot:bulk>
+
+                <thead>
+                    <tr>
+                        <th scope="col" class="is-shrink">
+                            <input type="checkbox" class="checkbox" data-select-all aria-label="Select all appointments" @disabled($rows->isEmpty())>
+                        </th>
+                        <x-ui.th sort="client">Client</x-ui.th>
+                        <th scope="col">Service</th>
+                        <th scope="col">Stylist</th>
+                        <x-ui.th sort="when" default>When</x-ui.th>
+                        <x-ui.th sort="price" numeric>Price</x-ui.th>
+                        <x-ui.th sort="status">Status</x-ui.th>
+                        <th scope="col" class="is-shrink"><span class="sr-only">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($rows as $r)
+                        <tr>
+                            <td class="is-shrink">
+                                <input type="checkbox" class="checkbox" data-select-row name="ids[]" value="{{ $r['id'] }}" aria-label="Select {{ $r['client'] }}">
+                            </td>
+                            <td>
+                                <div class="cell-entity">
+                                    <x-ui.avatar :name="$r['client']" decorative />
+                                    <div class="cell-entity__text">
+                                        <span class="cell-entity__name">{{ $r['client'] }}</span>
+                                        <span class="cell-entity__meta">{{ $r['email'] }}</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>{{ $r['service'] }}</td>
+                            <td>
+                                <div class="cell-entity" style="gap: var(--space-2)">
+                                    <x-ui.avatar :name="$r['stylist']" size="small" decorative />
+                                    <span>{{ $r['stylist'] }}</span>
+                                </div>
+                            </td>
+                            <td class="is-numeric" style="text-align: start">
+                                {{ $r['when']->format('D, M j') }}
+                                <span class="is-muted">· {{ $r['when']->format('g:i A') }}</span>
+                            </td>
+                            <td class="is-numeric">{{ $r['price'] > 0 ? '$'.number_format($r['price'], 2) : 'Free' }}</td>
+                            <td><x-ui.badge :variant="$badge[$r['status']][0]" dot>{{ $badge[$r['status']][1] }}</x-ui.badge></td>
+                            <td class="is-shrink">
+                                <x-ui.icon-button variant="ghost" size="small" aria-label="Actions for {{ $r['client'] }}" popovertarget="row-{{ $r['id'] }}-menu"><x-icon.dots /></x-ui.icon-button>
+                                <x-ui.menu id="row-{{ $r['id'] }}-menu" label="Actions for {{ $r['client'] }}" placement="bottom-end">
+                                    <x-ui.menu-item onclick="toast('Reminder sent to {{ $r['client'] }}')">
+                                        <x-slot:icon><x-icon.bell /></x-slot:icon>
+                                        Send reminder
+                                    </x-ui.menu-item>
+                                    <x-ui.menu-item onclick="toast('Link copied')">
+                                        <x-slot:icon><x-icon.copy /></x-slot:icon>
+                                        Copy booking link
+                                    </x-ui.menu-item>
+                                    <x-ui.menu-divider />
+                                    <x-ui.menu-item danger :disabled="in_array($r['status'], ['completed', 'cancelled'])" command="show-modal" commandfor="bulk-cancel">
+                                        <x-slot:icon><x-icon.trash /></x-slot:icon>
+                                        Cancel appointment
+                                    </x-ui.menu-item>
+                                </x-ui.menu>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr class="table-empty">
+                            <td colspan="8">
+                                <p class="table-empty__title">No {{ strtolower($filterLabels[$status]) }} appointments</p>
+                                <p class="table-empty__body">Nothing matches this filter. Appointments show up here as they're booked.</p>
+                                <x-ui.button size="small" :href="request()->fullUrlWithQuery(['status' => null])">Show all appointments</x-ui.button>
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+
+                <x-slot:footer>
+                    <span class="muted">{{ $rows->count() }} {{ \Illuminate\Support\Str::plural('appointment', $rows->count()) }}</span>
+                    <span class="table-bar__spacer"></span>
+                    <span class="muted tabular-nums">Booked value <strong style="color: var(--fgColor-default)">${{ number_format($rows->whereNotIn('status', ['cancelled'])->sum('price'), 2) }}</strong></span>
+                </x-slot:footer>
+            </x-ui.table>
+        </section>
+    </div>
+
+    <x-ui.dialog id="bulk-cancel" tone="danger" size="small" title="Cancel these appointments?"
+        description="Clients get a cancellation email and the times go back on the calendar. Deposits are refunded.">
+        <x-slot:footer>
+            <x-ui.button command="close" commandfor="bulk-cancel" autofocus>Keep them</x-ui.button>
+            <x-ui.button variant="danger" command="close" commandfor="bulk-cancel" onclick="toast('Appointments cancelled')">Cancel appointments</x-ui.button>
+        </x-slot:footer>
+    </x-ui.dialog>
+</x-layout>

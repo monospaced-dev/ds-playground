@@ -21,6 +21,9 @@ class DesignSystemTest extends TestCase
             'choices' => ['/choices'],
             'feedback' => ['/feedback'],
             'overlays' => ['/overlays'],
+            'data' => ['/data'],
+            'data: compact, sorted by price' => ['/data?density=compact&sort=price&dir=desc'],
+            'data: empty filter' => ['/data?status=no_show'],
             'gallery' => ['/gallery'],
             'example' => ['/example'],
         ];
@@ -179,6 +182,53 @@ class DesignSystemTest extends TestCase
             ->post('/overlays/reschedule', ['date' => '2030-01-15', 'time' => '14:30'])
             ->assertOk()
             ->assertSee('Moved to Tue, Jan 15 at 2:30 PM');
+    }
+
+    public function test_sortable_headers_link_to_the_next_direction_and_announce_the_current_one(): void
+    {
+        $html = html_entity_decode($this->flatten($this->get('/data?sort=price&dir=asc')->getContent()));
+
+        $this->assertMatchesRegularExpression('/<th scope="col" class="is-numeric" aria-sort="ascending"\s*>\s*<a class="th-sort" href="[^"]*sort=price&dir=desc/', $html);
+        $this->assertStringContainsString('aria-sort="none"', $html);
+    }
+
+    public function test_the_table_sorts_on_the_server(): void
+    {
+        // Only look at the table rows; the avatar gallery above also has names in it
+        $rows = fn (string $html) => substr($html, strpos($html, '<tbody>'));
+        $asc = $rows($this->get('/data?sort=price&dir=asc')->getContent());
+        $desc = $rows($this->get('/data?sort=price&dir=desc')->getContent());
+
+        // Aisha's consultation is free, Elena's highlights cost the most
+        $this->assertLessThan(strpos($asc, 'Elena Petrova'), strpos($asc, 'Aisha Bello'));
+        $this->assertLessThan(strpos($desc, 'Aisha Bello'), strpos($desc, 'Elena Petrova'));
+    }
+
+    public function test_filtering_to_nothing_shows_the_empty_state(): void
+    {
+        $this->get('/data?status=no_show')
+            ->assertOk()
+            ->assertSee('No no-show appointments')
+            ->assertSee('Show all appointments')
+            ->assertDontSee('data-select-row', false);
+    }
+
+    public function test_avatars_have_initials_a_stable_tint_and_a_name(): void
+    {
+        $html = $this->flatten($this->get('/data')->getContent());
+
+        $this->assertMatchesRegularExpression('/class="avatar avatar--large avatar--tint-\d" role="img" aria-label="Ana Reyes, available"/', $html);
+        $this->assertStringContainsString('<span aria-hidden="true">ML</span>', $html);
+        preg_match_all('/avatar--tint-(\d)" (?:role="img" aria-label|aria-hidden="true")[^>]*>\s*<span aria-hidden="true">ML</', $html, $m);
+        $this->assertCount(1, array_unique($m[1]), 'Maria Lopez should get the same tint everywhere');
+    }
+
+    public function test_badges_carry_their_status_in_words(): void
+    {
+        $this->get('/data')
+            ->assertSee('class="badge badge--success"', false)
+            ->assertSee('Confirmed')
+            ->assertSee('class="badge__dot"', false);
     }
 
     /** Components put each attribute on its own line; collapse whitespace to compare. */

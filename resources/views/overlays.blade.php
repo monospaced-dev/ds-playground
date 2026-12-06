@@ -40,7 +40,7 @@
             <ul class="appt-list" role="list">
                 @foreach ($appointments as $a)
                     <li class="appt-row">
-                        <span class="appt-avatar" aria-hidden="true">{{ collect(explode(' ', $a['client']))->map(fn ($p) => $p[0])->join('') }}</span>
+                        <x-ui.avatar :name="$a['client']" decorative />
                         <div class="appt-main">
                             <span class="appt-client">{{ $a['client'] }}</span>
                             <span class="muted">{{ $a['service'] }} with {{ $a['with'] }}</span>
