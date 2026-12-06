@@ -1,0 +1,201 @@
+/* ==========================================================================
+   Feedback: Banner and Toast
+   Requires tokens.css.
+
+   Banner  sits in the page, stays until the situation changes or it's dismissed.
+   Toast   floats over the page for a few seconds to confirm something just happened.
+   ========================================================================== */
+
+/* ---- Banner ------------------------------------------------------------------ */
+
+.banner {
+  --banner-bg: var(--info-bgColor-muted);
+  --banner-border: var(--info-borderColor);
+  --banner-icon: var(--info-fgColor);
+
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+  border-radius: var(--radius-large);
+  background-color: var(--banner-bg);
+  /* half-strength border: the tint carries the meaning, the edge just defines the shape */
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--banner-border) 50%, transparent);
+  color: var(--fgColor-default);
+  font-size: var(--text-body-size);
+  line-height: var(--text-body-lineHeight);
+}
+
+.banner--success   { --banner-bg: var(--success-bgColor-muted);   --banner-border: var(--success-borderColor);   --banner-icon: var(--success-fgColor); }
+.banner--attention { --banner-bg: var(--attention-bgColor-muted); --banner-border: var(--attention-borderColor); --banner-icon: var(--attention-fgColor); }
+.banner--danger    { --banner-bg: var(--danger-bgColor-muted);    --banner-border: var(--danger-borderColor);    --banner-icon: var(--danger-fgColor); }
+
+.banner__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px; /* center on the first line */
+  color: var(--banner-icon);
+}
+.banner__icon > svg { width: 100%; height: 100%; }
+
+.banner__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.banner__title {
+  margin: 0;
+  font-weight: var(--fontWeight-semibold);
+}
+.banner__message {
+  margin: 0;
+  color: var(--fgColor-default);
+}
+.banner__title + .banner__message {
+  color: var(--fgColor-muted);
+}
+
+.banner__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.banner__dismiss {
+  margin: -4px -2px -4px 0;
+  --btn-fg: var(--fgColor-muted);
+}
+
+/* Full-width strip at the top of a page or card: no rounded corners, one hairline below */
+.banner--full {
+  border-radius: 0;
+  box-shadow: inset 0 -1px 0 var(--banner-border);
+}
+
+/* Dismissing: collapse smoothly instead of the page jumping */
+.banner[data-dismissing] {
+  overflow: hidden;
+  animation: banner-out var(--duration-base) var(--easing-in) forwards;
+}
+@keyframes banner-out {
+  to { opacity: 0; transform: translateY(-4px); }
+}
+
+/* ---- Toast ------------------------------------------------------------------- */
+
+/* The region every toast lives in. Bottom right; bottom center on small screens. */
+.toaster {
+  position: fixed;
+  z-index: 100;
+  inset-block-end: var(--space-5);
+  inset-inline-end: var(--space-5);
+  display: flex;
+  flex-direction: column; /* pinned to the bottom, so the newest lands at the bottom and older ones rise */
+  gap: var(--space-2);
+  width: min(380px, calc(100vw - 2 * var(--space-4)));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none; /* only the toasts themselves catch clicks */
+}
+@media (max-width: 640px) {
+  .toaster {
+    inset-inline: var(--space-4);
+    inset-block-end: var(--space-4);
+    width: auto;
+  }
+}
+
+.toast {
+  --toast-icon: var(--fgColor-onInverse);
+
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-2) var(--space-3) var(--space-4);
+  border-radius: var(--radius-large);
+  background-color: var(--bgColor-inverse);
+  color: var(--fgColor-onInverse);
+  box-shadow: inset 0 0 0 1px var(--borderColor-inverse), var(--shadow-lg);
+  font-size: var(--text-body-size);
+  line-height: var(--text-body-lineHeight);
+  pointer-events: auto;
+  overflow: hidden;
+  animation: toast-in var(--duration-slow) var(--easing-spring);
+}
+.toast--success   { --toast-icon: var(--success-fgColor-onInverse); }
+.toast--attention { --toast-icon: var(--attention-fgColor-onInverse); }
+.toast--danger    { --toast-icon: var(--danger-fgColor-onInverse); }
+.toast--info      { --toast-icon: var(--info-fgColor-onInverse); }
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.96); }
+}
+
+.toast[data-leaving] {
+  animation: toast-out var(--duration-base) var(--easing-in) forwards;
+}
+@keyframes toast-out {
+  to { opacity: 0; transform: translateX(16px) scale(0.98); }
+}
+
+.toast__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  color: var(--toast-icon);
+}
+.toast__icon > svg { width: 100%; height: 100%; }
+
+.toast__message {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding-block: 0;
+}
+
+/* Action (Undo, View) and close sit on the dark surface, so restyle ghost buttons for it */
+.toast .btn--ghost {
+  --btn-fg: var(--fgColor-onInverse);
+  --btn-bg-hover: rgb(255 255 255 / 0.1);
+  --btn-bg-active: rgb(255 255 255 / 0.16);
+  margin-block: -4px;
+}
+.toast__action {
+  font-weight: var(--fontWeight-semibold);
+}
+.toast__close {
+  --btn-fg: var(--fgColor-onInverse-muted) !important;
+}
+
+/* Time left: a hairline that drains while the toast is on screen, paused on hover */
+.toast__timer {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  height: 2px;
+  background-color: var(--toast-icon);
+  opacity: 0.5;
+  transform-origin: left;
+  animation: toast-timer var(--toast-duration, 5000ms) linear forwards;
+}
+.toast:hover .toast__timer,
+.toast:focus-within .toast__timer {
+  animation-play-state: paused;
+}
+@keyframes toast-timer {
+  to { transform: scaleX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast { animation: none; }
+  .toast__timer { display: none; }
+}

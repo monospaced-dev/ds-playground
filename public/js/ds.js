@@ -93,3 +93,123 @@ document.addEventListener("mousedown", (event) => {
 document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll("input[data-indeterminate]").forEach((el) => (el.indeterminate = true));
 });
+
+// ---- banners: dismiss, optionally remembered per browser ---------------------
+(function () {
+  const storageKey = (key) => `banner-dismissed:${key}`;
+
+  document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll(".banner[data-dismiss-key]").forEach((banner) => {
+      try {
+        if (localStorage.getItem(storageKey(banner.dataset.dismissKey))) banner.remove();
+      } catch (_) {}
+    });
+  });
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest('[data-dismiss="banner"]');
+    if (!button) return;
+    const banner = button.closest(".banner");
+    if (!banner) return;
+    if (banner.dataset.dismissKey) {
+      try { localStorage.setItem(storageKey(banner.dataset.dismissKey), "1"); } catch (_) {}
+    }
+    const done = () => banner.remove();
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return done();
+    banner.setAttribute("data-dismissing", "");
+    banner.addEventListener("animationend", done, { once: true });
+  });
+})();
+
+// ---- toasts ------------------------------------------------------------------
+// toast("Saved") or toast({ message, variant, duration, action: { label, href | onClick } })
+(function () {
+  const MAX_VISIBLE = 3;
+
+  function iconFor(variant) {
+    const holder = document.getElementById("toast-icons");
+    const icon = holder && holder.content.querySelector(`[data-variant="${variant}"] svg`);
+    return icon ? icon.cloneNode(true) : null;
+  }
+
+  function dismiss(el) {
+    if (!el.isConnected || el.hasAttribute("data-leaving")) return;
+    clearTimeout(el._timer);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return el.remove();
+    el.setAttribute("data-leaving", "");
+    el.addEventListener("animationend", () => el.remove(), { once: true });
+  }
+
+  // Timer that pauses while the pointer or keyboard focus is on the toast
+  function startTimer(el, duration) {
+    let remaining = duration;
+    let startedAt = Date.now();
+    const run = () => { startedAt = Date.now(); el._timer = setTimeout(() => dismiss(el), remaining); };
+    const pause = () => { clearTimeout(el._timer); remaining -= Date.now() - startedAt; };
+    el.addEventListener("mouseenter", pause);
+    el.addEventListener("mouseleave", run);
+    el.addEventListener("focusin", pause);
+    el.addEventListener("focusout", (e) => { if (!el.contains(e.relatedTarget)) run(); });
+    run();
+  }
+
+  function toast(input) {
+    const options = typeof input === "string" ? { message: input } : { ...input };
+    const variant = options.variant || "success";
+    const duration = options.duration ?? (variant === "danger" ? 10000 : 5000);
+
+    const region = document.getElementById("toaster");
+    const template = document.getElementById("toast-template");
+    if (!region || !template) return console.warn("toast(): add <x-ui.toaster /> to the layout");
+
+    const el = template.content.firstElementChild.cloneNode(true);
+    el.classList.add(`toast--${variant}`);
+    if (variant === "danger") el.setAttribute("role", "alert");
+    el.style.setProperty("--toast-duration", `${duration}ms`);
+    el.querySelector(".toast__message").textContent = options.message;
+
+    const icon = iconFor(variant);
+    if (icon) el.querySelector(".toast__icon").appendChild(icon);
+
+    const actionButton = el.querySelector(".toast__action");
+    if (options.action && options.action.label) {
+      let action = actionButton;
+      if (options.action.href) {
+        // A link that looks like the button
+        action = document.createElement("a");
+        action.className = actionButton.className;
+        action.innerHTML = actionButton.innerHTML;
+        action.href = options.action.href;
+        actionButton.replaceWith(action);
+      } else {
+        action.hidden = false;
+        action.addEventListener("click", () => { options.action.onClick?.(); dismiss(el); });
+      }
+      action.querySelector(".btn__label").textContent = options.action.label;
+    } else {
+      actionButton.remove();
+    }
+
+    el.querySelector(".toast__close").addEventListener("click", () => dismiss(el));
+    el.addEventListener("keydown", (e) => { if (e.key === "Escape") dismiss(el); });
+
+    region.appendChild(el);
+
+    // Keep the stack short: the oldest goes first
+    const live = [...region.querySelectorAll(".toast:not([data-leaving])")];
+    live.slice(0, Math.max(0, live.length - MAX_VISIBLE)).forEach(dismiss);
+
+    if (duration > 0 && duration !== Infinity) startTimer(el, duration);
+    else el.querySelector(".toast__timer")?.remove();
+    return el;
+  }
+
+  window.toast = toast;
+
+  // Toasts flashed by the server (session('toast')) show once the page is ready
+  document.addEventListener("DOMContentLoaded", () => {
+    const data = document.getElementById("toast-initial");
+    if (!data) return;
+    try { JSON.parse(data.textContent).forEach((t) => toast(t)); } catch (_) {}
+  });
+})();

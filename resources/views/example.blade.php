@@ -5,10 +5,13 @@
     <div class="example">
         <div class="card card-pad">
             @if (session('status'))
-                <div class="banner" role="status" style="margin-bottom: var(--space-5)">
-                    <x-icon.check />
+                <x-ui.banner variant="success" title="You're booked" dismissible style="margin-bottom: var(--space-5)">
                     {{ session('status') }}
-                </div>
+                </x-ui.banner>
+            @else
+                <x-ui.banner dismiss-key="deposit-policy" style="margin-bottom: var(--space-5)">
+                    A $20 deposit holds your spot. It comes off the final price.
+                </x-ui.banner>
             @endif
 
             <form method="POST" action="{{ route('example.store') }}" class="form" data-loading-on-submit novalidate>

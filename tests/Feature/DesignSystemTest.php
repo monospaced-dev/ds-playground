@@ -19,6 +19,7 @@ class DesignSystemTest extends TestCase
             'forms: invalid select' => ['/forms?control=select&invalid=1&optional=1&size=large'],
             'forms: disabled textarea' => ['/forms?control=textarea&disabled=1'],
             'choices' => ['/choices'],
+            'feedback' => ['/feedback'],
             'gallery' => ['/gallery'],
             'example' => ['/example'],
         ];
@@ -90,7 +91,44 @@ class DesignSystemTest extends TestCase
         ])
             ->assertOk()
             ->assertSee('Color with gloss booked for Maria Lopez with Ana')
+            ->assertSee('"message":"Booking confirmed"', false)
+            ->assertSee('banner banner--success', false)
             ->assertDontSee('id="name-error"', false);
+    }
+
+    public function test_banners_use_the_right_live_region_role(): void
+    {
+        $html = $this->flatten($this->get('/feedback')->getContent());
+
+        $this->assertStringContainsString('class="banner banner--info" role="status"', $html);
+        $this->assertStringContainsString('class="banner banner--danger" role="alert"', $html);
+        $this->assertStringContainsString('data-dismiss-key="feedback-demo-remembered"', $html);
+        $this->assertStringContainsString('data-dismiss="banner"', $html);
+    }
+
+    public function test_every_page_has_one_toaster_region(): void
+    {
+        $html = $this->get('/')->getContent();
+
+        $this->assertSame(1, substr_count($html, 'id="toaster"'));
+        $this->assertStringContainsString('aria-live="polite"', $html);
+        $this->assertStringNotContainsString('id="toast-initial"', $html);
+    }
+
+    public function test_a_flashed_toast_is_handed_to_the_page(): void
+    {
+        $this->from('/feedback')->followingRedirects()
+            ->post('/feedback/toast', ['variant' => 'danger'])
+            ->assertOk()
+            ->assertSee('id="toast-initial"', false)
+            ->assertSee('"variant":"danger"', false);
+    }
+
+    public function test_a_flashed_string_toast_works_too(): void
+    {
+        $this->withSession(['toast' => 'Settings saved'])
+            ->get('/feedback')
+            ->assertSee('[{"message":"Settings saved"}]', false);
     }
 
     /** Components put each attribute on its own line; collapse whitespace to compare. */

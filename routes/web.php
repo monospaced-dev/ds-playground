@@ -115,6 +115,24 @@ Route::view('/gallery', 'gallery')->name('gallery');
 
 Route::view('/choices', 'choices')->name('choices');
 
+Route::view('/feedback', 'feedback')->name('feedback');
+
+// Shows a toast flashed from the server, the way a real controller would after saving
+Route::post('/feedback/toast', function (Request $request) {
+    $variant = in_array($request->input('variant'), ['success', 'info', 'attention', 'danger'], true)
+        ? $request->input('variant')
+        : 'success';
+
+    $messages = [
+        'success' => 'Settings saved',
+        'info' => 'Your schedule syncs every 15 minutes',
+        'attention' => 'Two appointments overlap on Friday',
+        'danger' => "Couldn't reach the booking engine. Try again.",
+    ];
+
+    return back()->with('toast', ['message' => $messages[$variant], 'variant' => $variant]);
+})->name('feedback.toast');
+
 Route::view('/example', 'example')->name('example');
 
 Route::post('/example', function (Request $request) {
@@ -147,5 +165,9 @@ Route::post('/example', function (Request $request) {
 
     return redirect()
         ->route('example')
-        ->with('status', "{$data['service']}{$extras} booked for {$data['name']} with {$with} on ".Carbon::parse($data['date'])->format('D, M j').'.');
+        ->with('status', "{$data['service']}{$extras} booked for {$data['name']} with {$with} on ".Carbon::parse($data['date'])->format('D, M j').'.')
+        ->with('toast', [
+            'message' => 'Booking confirmed',
+            'action' => ['label' => 'View', 'href' => route('example').'#top'],
+        ]);
 })->name('example.store');

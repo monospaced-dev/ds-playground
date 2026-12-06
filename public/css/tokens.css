@@ -203,6 +203,15 @@
   --accent-bgColor-muted: var(--primary-2);
   --accent-fgColor: var(--primary-11);
   --focus-outlineColor: var(--primary-7);
+  /* inverse surface: toasts and tooltips, dark in light mode */
+  --bgColor-inverse: var(--neutral-12);
+  --fgColor-onInverse: #FFFFFF;
+  --fgColor-onInverse-muted: var(--neutral-6);
+  --borderColor-inverse: rgb(255 255 255 / 0.08);
+  --success-fgColor-onInverse: var(--success-6);
+  --attention-fgColor-onInverse: var(--attention-6);
+  --danger-fgColor-onInverse: var(--danger-6);
+  --info-fgColor-onInverse: var(--info-6);
   /* controls: neutral interactive surfaces (secondary/ghost buttons, inputs) */
   --control-bgColor-rest: #FFFFFF;
   --control-bgColor-hover: var(--neutral-2);
@@ -330,6 +339,15 @@
   --accent-bgColor-muted: var(--primary-4);
   --accent-fgColor: var(--primary-11);
   --focus-outlineColor: var(--primary-9);
+  /* inverse surface: in dark mode, one step up from the page */
+  --bgColor-inverse: var(--neutral-4);
+  --fgColor-onInverse: var(--neutral-12);
+  --fgColor-onInverse-muted: var(--neutral-9);
+  --borderColor-inverse: rgb(255 255 255 / 0.1);
+  --success-fgColor-onInverse: var(--success-9);
+  --attention-fgColor-onInverse: var(--attention-9);
+  --danger-fgColor-onInverse: var(--danger-9);
+  --info-fgColor-onInverse: var(--info-9);
   /* controls: neutral interactive surfaces (secondary/ghost buttons, inputs) */
   --control-bgColor-rest: var(--neutral-3);
   --control-bgColor-hover: var(--neutral-4);
@@ -339,19 +357,19 @@
   --control-bgColor-disabled: var(--neutral-2);
   --control-fgColor-disabled: var(--neutral-7);
   --danger-fgColor-onEmphasis: #FFFFFF;
-  --success-bgColor-muted: var(--success-3);
+  --success-bgColor-muted: var(--success-2);
   --success-fgColor: var(--success-11);
   --success-borderColor: var(--success-8);
   --success-bgColor-emphasis: var(--success-8);
-  --attention-bgColor-muted: var(--attention-3);
+  --attention-bgColor-muted: var(--attention-2);
   --attention-fgColor: var(--attention-11);
   --attention-borderColor: var(--attention-8);
   --attention-bgColor-emphasis: var(--attention-8);
-  --danger-bgColor-muted: var(--danger-3);
+  --danger-bgColor-muted: var(--danger-2);
   --danger-fgColor: var(--danger-11);
   --danger-borderColor: var(--danger-8);
   --danger-bgColor-emphasis: var(--danger-8);
-  --info-bgColor-muted: var(--info-3);
+  --info-bgColor-muted: var(--info-2);
   --info-fgColor: var(--info-11);
   --info-borderColor: var(--info-8);
   --info-bgColor-emphasis: var(--info-8);
@@ -455,6 +473,15 @@
     --accent-bgColor-muted: var(--primary-4);
     --accent-fgColor: var(--primary-11);
     --focus-outlineColor: var(--primary-9);
+    /* inverse surface: in dark mode, one step up from the page */
+    --bgColor-inverse: var(--neutral-4);
+    --fgColor-onInverse: var(--neutral-12);
+    --fgColor-onInverse-muted: var(--neutral-9);
+    --borderColor-inverse: rgb(255 255 255 / 0.1);
+    --success-fgColor-onInverse: var(--success-9);
+    --attention-fgColor-onInverse: var(--attention-9);
+    --danger-fgColor-onInverse: var(--danger-9);
+    --info-fgColor-onInverse: var(--info-9);
     /* controls: neutral interactive surfaces (secondary/ghost buttons, inputs) */
     --control-bgColor-rest: var(--neutral-3);
     --control-bgColor-hover: var(--neutral-4);
@@ -464,19 +491,19 @@
     --control-bgColor-disabled: var(--neutral-2);
     --control-fgColor-disabled: var(--neutral-7);
     --danger-fgColor-onEmphasis: #FFFFFF;
-    --success-bgColor-muted: var(--success-3);
+    --success-bgColor-muted: var(--success-2);
     --success-fgColor: var(--success-11);
     --success-borderColor: var(--success-8);
     --success-bgColor-emphasis: var(--success-8);
-    --attention-bgColor-muted: var(--attention-3);
+    --attention-bgColor-muted: var(--attention-2);
     --attention-fgColor: var(--attention-11);
     --attention-borderColor: var(--attention-8);
     --attention-bgColor-emphasis: var(--attention-8);
-    --danger-bgColor-muted: var(--danger-3);
+    --danger-bgColor-muted: var(--danger-2);
     --danger-fgColor: var(--danger-11);
     --danger-borderColor: var(--danger-8);
     --danger-bgColor-emphasis: var(--danger-8);
-    --info-bgColor-muted: var(--info-3);
+    --info-bgColor-muted: var(--info-2);
     --info-fgColor: var(--info-11);
     --info-borderColor: var(--info-8);
     --info-bgColor-emphasis: var(--info-8);
