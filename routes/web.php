@@ -203,6 +203,37 @@ Route::get('/data', function (Request $request) {
     ]);
 })->name('data');
 
+Route::view('/combobox', 'combobox')->name('combobox');
+
+// Client search for the combobox: ?q= returns options as JSON. The pause makes "Searching…" visible.
+Route::get('/combobox/clients', function (Request $request) {
+    usleep(250_000);
+
+    return response()->json(\App\Support\DemoClients::search((string) $request->query('q', '')));
+})->name('combobox.clients');
+
+// Always fails, to show the combobox's error state
+Route::get('/combobox/broken', fn () => abort(500))->name('combobox.broken');
+
+Route::post('/combobox', function (Request $request) {
+    $services = collect(\App\Support\DemoServices::options())->reject(fn ($s) => $s['disabled'])->pluck('value')->all();
+    $data = $request->validate([
+        'client' => ['required', 'string', 'max:40'],
+        'service' => ['required', 'in:'.implode(',', $services)],
+        'stylist' => ['required', 'in:any,ana,leo,sam'],
+    ], [
+        'client.required' => 'Choose a client, or add a new one.',
+        'service.required' => 'Choose a service.',
+        'service.in' => 'Choose a service from the list.',
+        'stylist.required' => 'Choose a stylist, or first available.',
+    ]);
+
+    $client = \App\Support\DemoClients::name($data['client']) ?? $request->input('client_label', 'the new client');
+    $service = collect(\App\Support\DemoServices::options())->firstWhere('value', $data['service'])['label'];
+
+    return redirect()->route('combobox')->with('toast', "{$service} booked for {$client}");
+})->name('combobox.store');
+
 Route::view('/calendar', 'calendar')->name('calendar');
 
 Route::post('/calendar', function (Request $request) {

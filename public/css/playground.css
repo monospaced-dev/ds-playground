@@ -126,3 +126,11 @@ body { margin: 0; min-height: 100vh; background: var(--bgColor-inset); }
 .cal-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-4); align-items: start; }
 .cal-form__actions { grid-column: 1 / -1; }
 .cal-section-head { margin-bottom: var(--space-4); }
+
+/* ---- combobox page ---- */
+.cb-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-4); align-items: start; }
+.cb-form__actions { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.cb-hint { font-size: var(--text-small-size); }
+.cb-try { margin: var(--space-5) 0 0; padding-left: 1.2em; font-size: var(--text-small-size); display: grid; gap: var(--space-2); }
+.cb-try code { font-family: var(--fontStack-mono); font-size: 0.95em; color: var(--fgColor-default); }
+.cb-states { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-4); align-items: start; }

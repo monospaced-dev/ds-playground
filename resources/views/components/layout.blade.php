@@ -36,6 +36,7 @@
             <a href="{{ route('preview') }}" @if (request()->routeIs('preview')) aria-current="page" @endif>Preview</a>
             <a href="{{ route('playground') }}" @if (request()->routeIs('playground')) aria-current="page" @endif>Buttons</a>
             <a href="{{ route('forms') }}" @if (request()->routeIs('forms')) aria-current="page" @endif>Forms</a>
+            <a href="{{ route('combobox') }}" @if (request()->routeIs('combobox')) aria-current="page" @endif>Combobox</a>
             <a href="{{ route('choices') }}" @if (request()->routeIs('choices')) aria-current="page" @endif>Choices</a>
             <a href="{{ route('feedback') }}" @if (request()->routeIs('feedback')) aria-current="page" @endif>Feedback</a>
             <a href="{{ route('overlays') }}" @if (request()->routeIs('overlays')) aria-current="page" @endif>Overlays</a>

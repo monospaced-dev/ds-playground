@@ -127,12 +127,12 @@
         <div class="card card-pad stack" style="gap: var(--space-4)">
             <h2 class="section-title" style="margin: 0">Quick booking</h2>
             <x-ui.form-control label="Client" name="pv_client">
-                <x-ui.text-input placeholder="Search or add a client">
+                <x-ui.combobox :source="route('combobox.clients')" placeholder="Search clients">
                     <x-slot:leading><x-icon.user /></x-slot:leading>
-                </x-ui.text-input>
+                </x-ui.combobox>
             </x-ui.form-control>
             <x-ui.form-control label="Service" name="pv_service">
-                <x-ui.select placeholder="Choose a service" :options="['Haircut', 'Color', 'Blowout', 'Consultation']" />
+                <x-ui.combobox :options="\App\Support\DemoServices::options()" placeholder="Search services" />
             </x-ui.form-control>
             <x-ui.choice-group label="Time" name="pv_time" layout="inline" selected="12:00">
                 <x-ui.radio value="12:00" label="12:00" />
