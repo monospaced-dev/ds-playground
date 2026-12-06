@@ -17,7 +17,7 @@
             <x-ui.kanban-column :key="$key" :title="$col['title']" :tone="$col['tone']" :limit="$col['limit'] ?? null"
                 :empty="$key === 'chair' ? 'No one in a chair' : 'Nothing here'">
                 @foreach (DemoBoard::cards($key) as $a)
-                    <x-ui.kanban-card :id="$a['id']" :tone="DemoBoard::tone($a['status'])" :name="$a['client']">
+                    <x-ui.kanban-card :id="$a['id']" :name="$a['client']" data-status="{{ $a['status'] }}">
                         <p class="kanban-card__title">
                             <button type="button" class="cell-link" command="show-modal" commandfor="appointment"
                                 data-drawer-src="{{ route('appointments.show', $a['id']) }}" data-drawer-title="{{ $a['client'] }}">{{ $a['client'] }}</button>
@@ -102,7 +102,7 @@
                 if (!res.ok) throw new Error(data.message || "Couldn’t save that move.");
                 // The server sends back the new badge and the activity line, already rendered
                 card.querySelector("[data-card-status]").innerHTML = data.badge;
-                card.className = card.className.replace(/kanban-card--\w+/, "") + ` kanban-card--${data.tone}`;
+                card.dataset.status = data.status; // keeps the Tweaks "Edge" color in step
                 const activity = document.querySelector("[data-activity]");
                 activity.querySelector(".timeline-day").insertAdjacentHTML("afterend", data.activity);
                 toast({ message: data.message, variant: "success" });

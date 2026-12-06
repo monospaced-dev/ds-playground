@@ -45,6 +45,8 @@ html[data-status-style="edge"] tr[data-status] > :first-child {
   background-size: 3px 100%;
   background-repeat: no-repeat;
 }
+/* Board cards: the Kanban card already has an edge slot (--card-edge); fill it only in this style */
+html[data-status-style="edge"] .kanban-card[data-status] { --card-edge: var(--status); }
 html[data-status-style="edge"] .status-card[data-status] {
   box-shadow: inset 3px 0 0 var(--status), var(--shadow-xs, none), inset 0 0 0 1px var(--borderColor-muted);
 }
