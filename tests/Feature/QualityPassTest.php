@@ -69,4 +69,15 @@ class QualityPassTest extends TestCase
         $this->assertStringContainsString('line-through', $rule);
         $this->assertStringContainsString('var(--fgColor-muted) 80%, var(--bgColor-default)', $rule);
     }
+
+    public function test_numeric_option_keys_are_selected(): void
+    {
+        // PHP turns "2" back into 2 as an array key; the current value is compared as a string
+        $seg = Blade::render('<x-ui.segmented-control label="Stylist" :value="$v" :options="[1 => \'Maya\', 2 => \'Jordan\']" />', ['v' => 2]);
+        $this->assertMatchesRegularExpression('/value="2"\s+checked/', $seg);
+        $this->assertDoesNotMatchRegularExpression('/value="1"\s+checked/', $seg);
+
+        $tabs = Blade::render('<x-ui.tabs label="Year" :selected="$v" :tabs="[2025 => \'2025\', 2026 => \'2026\']"><x-slot:2025>a</x-slot:2025><x-slot:2026>b</x-slot:2026></x-ui.tabs>', ['v' => 2026]);
+        $this->assertMatchesRegularExpression('/tab-2026"[^>]*aria-selected="true"/', $tabs);
+    }
 }
