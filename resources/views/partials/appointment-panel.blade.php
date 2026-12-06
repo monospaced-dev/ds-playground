@@ -4,7 +4,7 @@
     $prices = $a['price'] ? '$'.number_format($a['price'], 2) : 'No charge';
 @endphp
 <x-ui.drawer-panel :title="$a['client']" :description="$a['service'].' · Sat, Dec 12 · '.$a['span']">
-    <x-slot:meta><x-status :is="$a['status']" /></x-slot:meta>
+    <x-slot:meta><x-ui.status :is="$a['status']" /></x-slot:meta>
     <x-slot:actions>
         <x-ui.icon-button variant="ghost" size="small" aria-label="More actions for {{ $a['client'] }}" popovertarget="{{ $m }}-more"><x-icon.dots /></x-ui.icon-button>
         <x-ui.menu id="{{ $m }}-more" label="More actions for {{ $a['client'] }}" placement="bottom-end">

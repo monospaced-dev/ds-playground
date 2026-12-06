@@ -16,7 +16,7 @@ final class DemoBoard
     /** The card's edge color: the status's badge color. */
     public static function tone(string $status): string
     {
-        return BookingStatus::ALL[$status]['variant'];
+        return BookingStatus::tone($status);
     }
 
     public static function cards(string $column): array

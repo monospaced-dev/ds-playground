@@ -14,7 +14,7 @@
     <p class="page-lead">For lists people scan all day. Numbers line up, status reads at a glance, and every person keeps the same color everywhere they appear.</p>
 
     <div class="stack">
-        <section class="card card-pad">
+        <section class="card card--padded">
             <h2 class="section-title">Badge</h2>
             <div class="row" style="margin-bottom: var(--space-4)">
                 <x-ui.badge>Neutral</x-ui.badge>
@@ -38,7 +38,7 @@
             </div>
         </section>
 
-        <section class="card card-pad">
+        <section class="card card--padded">
             <h2 class="section-title">Avatar</h2>
             <div class="row" style="margin-bottom: var(--space-4)">
                 @foreach (['xsmall', 'small', 'medium', 'large', 'xlarge'] as $size)
@@ -61,7 +61,7 @@
             </div>
         </section>
 
-        <section class="card card-pad" aria-labelledby="dl-title">
+        <section class="card card--padded" aria-labelledby="dl-title">
             <h2 class="section-title" id="dl-title">Description list</h2>
             <div class="dl-demo">
                 <x-ui.description-list>

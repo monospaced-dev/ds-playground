@@ -12,7 +12,7 @@
     <p class="page-lead">Tabs label sections of one thing. A segmented control picks a setting or a view. A stepper shows where you are in a task, and pagination moves through a long list.</p>
 
     <div class="stack">
-        <section class="card card-pad" aria-labelledby="sections-title">
+        <section class="card card--padded" aria-labelledby="sections-title">
             <h2 class="section-title" id="sections-title">Tabs for sections</h2>
             <div class="tb-profile">
                 <x-ui.avatar name="Maria Lopez" size="large" />
@@ -52,7 +52,7 @@
             <p class="muted" style="margin: var(--space-4) 0 0; font-size: var(--text-small-size)">Click a tab, or focus one and use Left/Right, Home and End. Invoices is disabled and gets skipped. Open an appointment on the Preview page to see tabs inside a drawer.</p>
         </section>
 
-        <section class="card card-pad" aria-labelledby="pages-title">
+        <section class="card card--padded" aria-labelledby="pages-title">
             <h2 class="section-title" id="pages-title">Tabs for pages</h2>
             <p class="muted" style="margin-top: 0">When every tab has a link, it's navigation: a <code>&lt;nav&gt;</code> of links, with the current page marked. Each one reloads the page here.</p>
             <x-ui.tabs label="Calendar views" :selected="$view" :tabs="[
@@ -63,7 +63,7 @@
             <p style="margin: var(--space-4) 0 0">Showing the <strong>{{ $view }}</strong> view.</p>
         </section>
 
-        <section class="card card-pad" aria-labelledby="seg-title">
+        <section class="card card--padded" aria-labelledby="seg-title">
             <h2 class="section-title" id="seg-title">Segmented control</h2>
 
             <div class="tb-toolbar">
@@ -98,7 +98,7 @@
             <p class="muted" style="margin: var(--space-4) 0 0; font-size: var(--text-small-size)">The period is links (it reloads with <code>?range={{ $range }}</code>). The layout switches here without reloading.</p>
         </section>
 
-        <section class="card card-pad" aria-labelledby="stepper-title">
+        <section class="card card--padded" aria-labelledby="stepper-title">
             <h2 class="section-title" id="stepper-title">Stepper</h2>
             @php
                 $labels = ['service' => 'Service', 'stylist' => 'Stylist', 'time' => 'Time', 'confirm' => 'Confirm'];
@@ -144,7 +144,7 @@
             <p class="muted" style="margin: var(--space-4) 0 0; font-size: var(--text-small-size)">On a phone-width window, the horizontal one becomes “Step 3 of 4 · Time” over a progress bar.</p>
         </section>
 
-        <section class="card card-pad" aria-labelledby="pagination-title">
+        <section class="card card--padded" aria-labelledby="pagination-title">
             <h2 class="section-title" id="pagination-title">Pagination</h2>
             <ul class="nv-clients">
                 @foreach ($clientPages as [$name, $phone, $last])
@@ -159,7 +159,7 @@
             <p class="muted" style="margin: var(--space-4) 0 0; font-size: var(--text-small-size)">The Data table below the badges uses it too, and keeps its filter and sort as you page.</p>
         </section>
 
-        <section class="card card-pad" aria-labelledby="form-title">
+        <section class="card card--padded" aria-labelledby="form-title">
             <h2 class="section-title" id="form-title">In a form</h2>
             <form method="POST" action="{{ route('tabs.store') }}" class="tb-grid">
                 @csrf

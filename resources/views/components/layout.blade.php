@@ -1,6 +1,6 @@
 @props(['title' => 'Design system'])
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-status-style="{{ \Monospaced\DesignSystem\Status::style() }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -19,8 +19,11 @@
         try {
             const css = localStorage.getItem('ds-tweaks:css');
             if (css) document.write('<style id="tweaks-style">' + css.replace(/</g, '') + '</style>');
-            const statusStyle = (JSON.parse(localStorage.getItem('ds-tweaks') || '{}').statusStyle) || 'badge';
-            document.documentElement.setAttribute('data-status-style', statusStyle);
+            // The app's status style (config) is the default; a choice in Tweaks overrides it
+            const html = document.documentElement;
+            html.dataset.statusStyleDefault = html.dataset.statusStyle;
+            const statusStyle = JSON.parse(localStorage.getItem('ds-tweaks') || '{}').statusStyle;
+            if (statusStyle) html.setAttribute('data-status-style', statusStyle);
             if (localStorage.getItem('ds-tweaks:open')) document.documentElement.setAttribute('data-tweaks-open', '');
         } catch (_) {}
     </script>

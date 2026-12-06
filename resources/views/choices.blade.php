@@ -3,7 +3,7 @@
     <p class="page-lead">The real native inputs, restyled, so keyboard, forms and screen readers work with no JavaScript. Groups are a fieldset with a legend, and share one hint and one error. Click, Tab and Space through everything here.</p>
 
     <div class="stack">
-        <section class="card card-pad">
+        <section class="card card--padded">
             <h2 class="section-title">Checkbox</h2>
             <div class="gallery-grid">
                 <div class="stack" style="gap: var(--space-3)">
@@ -29,7 +29,7 @@
             </div>
         </section>
 
-        <section class="card card-pad">
+        <section class="card card--padded">
             <h2 class="section-title">Radio</h2>
             <div class="gallery-grid">
                 <x-ui.choice-group label="Visit type" name="r_visit" selected="in_person">
@@ -51,7 +51,7 @@
             </div>
         </section>
 
-        <section class="card card-pad">
+        <section class="card card--padded">
             <h2 class="section-title">Cards</h2>
             <p class="muted" style="margin-top: calc(-1 * var(--space-2))">For choices that need a sentence of detail. The whole tile is the click target.</p>
             <div class="stack">
@@ -68,7 +68,7 @@
             </div>
         </section>
 
-        <section class="card card-pad">
+        <section class="card card--padded">
             <h2 class="section-title">Toggle</h2>
             <div class="gallery-grid">
                 <div class="stack" style="gap: var(--space-3)">

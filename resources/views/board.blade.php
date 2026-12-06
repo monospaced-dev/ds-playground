@@ -17,7 +17,7 @@
             <x-ui.kanban-column :key="$key" :title="$col['title']" :tone="$col['tone']" :limit="$col['limit'] ?? null"
                 :empty="$key === 'chair' ? 'No one in a chair' : 'Nothing here'">
                 @foreach (DemoBoard::cards($key) as $a)
-                    <x-ui.kanban-card :id="$a['id']" :name="$a['client']" data-status="{{ $a['status'] }}">
+                    <x-ui.kanban-card :id="$a['id']" :name="$a['client']" :status="$a['status']">
                         <p class="kanban-card__title">
                             <button type="button" class="cell-link" command="show-modal" commandfor="appointment"
                                 data-drawer-src="{{ route('appointments.show', $a['id']) }}" data-drawer-title="{{ $a['client'] }}">{{ $a['client'] }}</button>
@@ -25,7 +25,7 @@
                         <p class="kanban-card__meta">{{ $a['service'] }} · {{ $a['time'] }}</p>
                         <div class="kanban-card__footer">
                             <span class="bd-who"><x-ui.avatar :name="$a['stylistName']" size="xsmall" decorative />{{ \Illuminate\Support\Str::before($a['stylistName'], ' ') }}</span>
-                            <span data-card-status><x-status :is="$a['status']" /></span>
+                            <span data-card-status><x-ui.status :is="$a['status']" /></span>
                         </div>
                     </x-ui.kanban-card>
                 @endforeach
@@ -42,7 +42,7 @@
     </x-ui.kanban>
 
     <div class="bd-below">
-        <section class="card card-pad" aria-labelledby="activity-title">
+        <section class="card card--padded" aria-labelledby="activity-title">
             <h2 class="section-title" id="activity-title">Activity</h2>
             <x-ui.timeline order="newest" data-activity>
                 <x-ui.timeline-day label="Today" />
@@ -61,7 +61,7 @@
             </x-ui.timeline>
         </section>
 
-        <section class="card card-pad" aria-labelledby="keys-title">
+        <section class="card card--padded" aria-labelledby="keys-title">
             <h2 class="section-title" id="keys-title">Moving cards</h2>
             <dl class="bd-keys">
                 <dt>Drag</dt><dd>Mouse, pen or finger. Near the board’s edge, it scrolls.</dd>
@@ -102,7 +102,10 @@
                 if (!res.ok) throw new Error(data.message || "Couldn’t save that move.");
                 // The server sends back the new badge and the activity line, already rendered
                 card.querySelector("[data-card-status]").innerHTML = data.badge;
-                card.dataset.status = data.status; // keeps the Tweaks "Edge" color in step
+                // Keep the card's status attributes in step, for the edge color and "ended"
+                card.dataset.status = data.status;
+                card.dataset.statusTone = data.tone;
+                card.toggleAttribute("data-status-ended", !!data.ended);
                 const activity = document.querySelector("[data-activity]");
                 activity.querySelector(".timeline-day").insertAdjacentHTML("afterend", data.activity);
                 toast({ message: data.message, variant: "success" });

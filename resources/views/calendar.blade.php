@@ -16,7 +16,7 @@
     ];
     // Saturday's appointments, shared with Preview and the appointment drawer
     $day = \App\Support\DemoDay::all();
-    $tone = fn (string $status) => BookingStatus::ALL[$status]['variant'];
+    $tone = fn (string $status) => BookingStatus::tone($status);
     $lunch = [['12:00', '13:00']];
 
     $week = [];
@@ -44,7 +44,7 @@
     <p class="page-lead">Three views of time. Calendar picks dates, the date picker puts one in a form field, and the schedule lays out a day or week by the hour.</p>
 
     <div class="stack">
-        <section class="card card-pad" aria-labelledby="book-title">
+        <section class="card card--padded" aria-labelledby="book-title">
             <h2 class="section-title" id="book-title">Booking: pick a day, then a time</h2>
             <div class="cal-booking">
                 <x-ui.calendar name="booking_date" :value="$today" :today="$today" :min="$today" max="2027-02-28"
@@ -64,7 +64,7 @@
             </div>
         </section>
 
-        <section class="card card-pad" aria-labelledby="slots-title">
+        <section class="card card--padded" aria-labelledby="slots-title">
             <h2 class="section-title" id="slots-title">Time slots</h2>
             <div class="cal-slots-demo">
                 <x-ui.time-slots label="Chosen, with nearly-full and booked times" name="demo_time" value="11:30" :duration="45"
@@ -86,13 +86,13 @@
         </section>
 
         <div class="cal-pair">
-            <section class="card card-pad" aria-labelledby="range-title">
+            <section class="card card--padded" aria-labelledby="range-title">
                 <h2 class="section-title" id="range-title">Range: time off</h2>
                 <x-ui.calendar name="time_off" mode="range" :today="$today" :value="['start' => '2026-12-21', 'end' => '2026-12-26']" data-range-calendar />
                 <p class="muted cal-output" data-range-output>Dec 21 – Dec 26, 2026 · 6 days</p>
             </section>
 
-            <section class="card card-pad" aria-labelledby="multi-title">
+            <section class="card card--padded" aria-labelledby="multi-title">
                 <h2 class="section-title" id="multi-title">Several dates: Leo’s days off</h2>
                 <x-ui.calendar name="days_off" mode="multiple" :today="$today" week-start="1"
                     :value="['2026-12-14', '2026-12-15', '2026-12-28']" data-multi-calendar />
@@ -100,7 +100,7 @@
             </section>
         </div>
 
-        <section class="card card-pad" aria-labelledby="picker-title">
+        <section class="card card--padded" aria-labelledby="picker-title">
             <h2 class="section-title" id="picker-title">Date picker in a form</h2>
             <form method="POST" action="{{ route('calendar.store') }}" class="cal-form" novalidate>
                 @csrf

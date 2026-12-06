@@ -7,7 +7,7 @@
     <p class="page-lead">Every variant and state. Hover, press and Tab through them: those states are real here, not simulated.</p>
 
     <div class="stack">
-        <section class="card card-pad">
+        <section class="card card--padded">
             <h2 class="section-title">Variants and states</h2>
             <div class="matrix">
                 <span></span>
@@ -28,7 +28,7 @@
             </div>
         </section>
 
-        <section class="card card-pad">
+        <section class="card card--padded">
             <h2 class="section-title">With icons</h2>
             <div class="row">
                 <x-ui.button size="small">
@@ -54,7 +54,7 @@
             </div>
         </section>
 
-        <section class="card card-pad">
+        <section class="card card--padded">
             <h2 class="section-title">Icon buttons</h2>
             <div class="row">
                 @foreach (['ghost', 'secondary', 'primary', 'danger'] as $variant)
@@ -65,7 +65,7 @@
             </div>
         </section>
 
-        <section class="card card-pad">
+        <section class="card card--padded">
             <h2 class="section-title">Links that look like buttons</h2>
             <div class="row">
                 <x-ui.button href="{{ route('example') }}" variant="primary">Go to the example</x-ui.button>
@@ -74,7 +74,7 @@
             </div>
         </section>
 
-        <section class="card card-pad">
+        <section class="card card--padded">
             <h2 class="section-title">Block, for mobile forms and dialogs</h2>
             <div style="max-width: 360px" class="stack">
                 <x-ui.button variant="primary" size="large" block>Confirm booking</x-ui.button>

@@ -11,7 +11,7 @@
     <p class="page-lead">Type to filter, arrow keys to move, Enter to pick. For lists too long for a select: clients, services, staff. Things to try are listed under each one.</p>
 
     <div class="stack">
-        <section class="card card-pad" aria-labelledby="book-title">
+        <section class="card card--padded" aria-labelledby="book-title">
             <h2 class="section-title" id="book-title">In a booking form</h2>
             <form method="POST" action="{{ route('combobox.store') }}" class="cb-form" novalidate>
                 @csrf
@@ -42,7 +42,7 @@
             </ul>
         </section>
 
-        <section class="card card-pad" aria-labelledby="states-title">
+        <section class="card card--padded" aria-labelledby="states-title">
             <h2 class="section-title" id="states-title">States</h2>
             <div class="cb-states">
                 <x-ui.form-control label="Small" name="state_small">
@@ -66,7 +66,7 @@
             </div>
         </section>
 
-        <section class="card card-pad" aria-labelledby="dialog-title">
+        <section class="card card--padded" aria-labelledby="dialog-title">
             <h2 class="section-title" id="dialog-title">Inside a dialog</h2>
             <p class="muted" style="margin-top: 0">The list floats above the dialog instead of being cut off, and Escape closes the list before it closes the dialog.</p>
             <x-ui.button command="show-modal" commandfor="assign-dialog">Reassign appointment</x-ui.button>

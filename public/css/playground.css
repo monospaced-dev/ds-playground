@@ -32,8 +32,6 @@ body { margin: 0; min-height: 100vh; background: var(--bgColor-inset); }
 .page-title { font-size: var(--text-titleLarge-size); line-height: var(--text-titleLarge-lineHeight); font-weight: var(--text-titleLarge-weight); letter-spacing: var(--text-titleLarge-tracking); margin: 0 0 var(--space-1); }
 .page-lead { color: var(--fgColor-muted); margin: 0 0 var(--space-6); max-width: 60ch; }
 
-.card { background: var(--bgColor-default); border-radius: var(--radius-xlarge); box-shadow: var(--shadow-sm); }
-.card-pad { padding: var(--space-5); }
 .section-title { font-size: var(--text-title-size); line-height: var(--text-title-lineHeight); font-weight: var(--text-title-weight); letter-spacing: var(--text-title-tracking); margin: 0 0 var(--space-4); }
 .eyebrow { font-size: var(--text-caption-size); line-height: var(--text-caption-lineHeight); font-weight: var(--text-caption-weight); color: var(--fgColor-muted); text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 var(--space-2); }
 .muted { color: var(--fgColor-muted); }

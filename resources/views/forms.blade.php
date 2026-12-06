@@ -3,7 +3,7 @@
     <p class="page-lead">FormControl wraps a label, an input, a hint and a validation message. The input reads its name, id and error from the FormControl around it, so each field is one short block of Blade.</p>
 
     <div class="playground">
-        <form method="GET" action="{{ route('forms') }}" class="card card-pad controls" id="controls">
+        <form method="GET" action="{{ route('forms') }}" class="card card--padded controls" id="controls">
             <x-ui.form-control label="Control" name="control">
                 <x-ui.select :options="$opts['control']" :value="$s['control']" />
             </x-ui.form-control>
@@ -89,7 +89,7 @@
         </div>
     </div>
 
-    <section class="card card-pad" style="margin-top: var(--space-5)">
+    <section class="card card--padded" style="margin-top: var(--space-5)">
         <h2 class="section-title">States</h2>
         <div class="gallery-grid">
             <x-ui.form-control label="Default" name="g_default" hint="Helper text sits under the input.">

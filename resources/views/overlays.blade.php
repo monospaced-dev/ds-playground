@@ -13,7 +13,7 @@
     <p class="page-lead">All three live in the browser's top layer: native <code>&lt;dialog&gt;</code> and the Popover API. Escape closes them, focus moves in and comes back, and nothing needs a z-index.</p>
 
     <div class="stack">
-        <section class="card card-pad">
+        <section class="card card--padded">
             <h2 class="section-title">Dialog</h2>
             <div class="row">
                 <x-ui.button command="show-modal" commandfor="deposit-info">What's a deposit?</x-ui.button>
@@ -26,7 +26,7 @@
             <p class="muted" style="margin-bottom: 0">Try Escape, clicking outside, and Tab. The reschedule form validates on the server and reopens with its errors.</p>
         </section>
 
-        <section class="card card-pad">
+        <section class="card card--padded">
             <h2 class="section-title">Drawer</h2>
             <div class="row">
                 <x-ui.button command="show-modal" commandfor="edit-client">
@@ -40,7 +40,7 @@
             <p class="muted" style="margin-bottom: 0">A form on the right, filters on the left, and one drawer that loads any appointment from the server: placeholder lines while it loads, and Try again if it fails. On a phone, drawers come up from the bottom.</p>
         </section>
 
-        <section class="card card-pad" aria-labelledby="tooltip-title">
+        <section class="card card--padded" aria-labelledby="tooltip-title">
             <h2 class="section-title" id="tooltip-title">Tooltip</h2>
             <div class="tt-row">
                 <div class="tt-toolbar" role="toolbar" aria-label="Appointment">
@@ -57,7 +57,7 @@
             <p class="muted" style="margin-bottom: 0">Hover and wait a moment; then move along the toolbar and the next ones show right away. Tab to a button and it shows at once. Every icon-only button in the playground has one now (the header’s color switch too). Disabled buttons don’t.</p>
         </section>
 
-        <section class="card card-pad">
+        <section class="card card--padded">
             <h2 class="section-title">Menu</h2>
 
             <div class="row" style="margin-bottom: var(--space-4)">

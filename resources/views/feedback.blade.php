@@ -3,7 +3,7 @@
     <p class="page-lead">A banner belongs to the page and stays while it's true. A toast confirms something that just happened, then gets out of the way. Empty states and skeletons cover the moments before there's content: nothing yet, nothing found, failed, or on its way.</p>
 
     <div class="stack">
-        <section class="card card-pad">
+        <section class="card card--padded">
             <h2 class="section-title">Banner</h2>
             <div class="stack" style="gap: var(--space-3); max-width: 640px">
                 <x-ui.banner>
@@ -39,11 +39,11 @@
                 <x-ui.banner variant="attention" full>
                     You're viewing last week's schedule.
                 </x-ui.banner>
-                <div class="card-pad muted">Card content continues here.</div>
+                <div class="muted" style="padding: var(--space-5)">Card content continues here.</div>
             </div>
         </section>
 
-        <section class="card card-pad">
+        <section class="card card--padded">
             <h2 class="section-title">Toast</h2>
             <p class="muted" style="margin-top: calc(-1 * var(--space-2))">Bottom right, newest at the bottom, three at most. Hover one to pause its timer. Escape closes the focused toast.</p>
 
@@ -75,7 +75,7 @@ return back()->with('toast', [
 ]);</pre>
         </section>
 
-        <section class="card card-pad" aria-labelledby="empty-title">
+        <section class="card card--padded" aria-labelledby="empty-title">
             <h2 class="section-title" id="empty-title">Empty state</h2>
             <div class="fb-empty-grid">
                 <div class="fb-frame">
@@ -116,7 +116,7 @@ return back()->with('toast', [
             <p class="muted" style="margin: var(--space-4) 0 0; font-size: var(--text-small-size)">There’s a small one inside the Data table: filter it to No-show. The drawer’s “Load one that fails” on Overlays uses the failed kind.</p>
         </section>
 
-        <section class="card card-pad" aria-labelledby="loading-title">
+        <section class="card card--padded" aria-labelledby="loading-title">
             <h2 class="section-title" id="loading-title">Loading</h2>
             <div class="fb-loading-head">
                 <p class="muted" style="margin: 0">Skeletons wait 150ms before showing, so a quick load never flashes them.</p>
@@ -135,7 +135,7 @@ return back()->with('toast', [
                                 <strong>{{ $a['client'] }}</strong>
                                 <span class="muted">{{ $a['service'] }} with {{ $a['stylistName'] }} · {{ $a['time'] }}</span>
                             </div>
-                            <x-status :is="$a['status']" />
+                            <x-ui.status :is="$a['status']" />
                         </div>
                     @endforeach
                 </div>

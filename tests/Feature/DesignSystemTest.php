@@ -282,12 +282,14 @@ class DesignSystemTest extends TestCase
     {
         $html = $this->flatten($this->get('/preview')->getContent());
 
-        // Every key renders its fixed label and carries the key for the color and edge
-        foreach (\App\Support\BookingStatus::ALL as $key => $status) {
-            $this->assertMatchesRegularExpression('/data-status="'.$key.'"[^>]*>\s*(<span class="badge__dot"[^>]*><\/span>)?\s*'.preg_quote(e($status['label']), '/').'\s*</', $html);
+        // Every key in config renders its fixed label, and rows and cards carry its tone
+        foreach (\App\Support\BookingStatus::all() as $key => $status) {
+            $this->assertMatchesRegularExpression('/data-status="'.$key.'" data-status-tone="'.$status['tone'].'"[^>]*>\s*<span class="badge__dot[^"]*" aria-hidden="true"><\/span>\s*'.preg_quote(e($status['label']), '/').'\s*</', $html);
         }
-        $this->assertStringContainsString('<tr data-status="in_service">', $html);
-        $this->assertStringContainsString('class="status-card" data-status="checked_in"', $html);
+        $this->assertStringContainsString('<tr data-status="in_service" data-status-tone="primary">', $html);
+        $this->assertStringContainsString('<tr data-status="cancelled" data-status-tone="neutral" data-status-ended>', $html);
+        $this->assertMatchesRegularExpression('/class="card card--pad-small status-card"[^>]*data-status="checked_in" data-status-tone="success"/', $html);
+        $this->assertStringContainsString('<html lang="en" data-status-style="badge">', $html);
     }
 
     public function test_an_unknown_status_fails_loudly(): void
@@ -295,7 +297,7 @@ class DesignSystemTest extends TestCase
         $this->expectException(\Illuminate\View\ViewException::class);
         $this->expectExceptionMessage('Unknown status [arrived]');
 
-        \Illuminate\Support\Facades\Blade::render('<x-status is="arrived" />');
+        \Illuminate\Support\Facades\Blade::render('<x-ui.status is="arrived" />');
     }
 
     /** Components put each attribute on its own line; collapse whitespace to compare. */

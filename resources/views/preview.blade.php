@@ -63,7 +63,7 @@
                         ['id' => $i, 'client' => $client, 'service' => $service, 'stylistName' => $stylist, 'time' => $time, 'status' => $status] = $a;
                         $price = '$'.number_format($a['price'], 2);
                     @endphp
-                    <tr data-status="{{ $status }}">
+                    <tr {{ \Monospaced\DesignSystem\Status::attributes($status) }}>
                         <td>
                             <div class="cell-entity">
                                 <x-ui.avatar :name="$client" decorative />
@@ -82,7 +82,7 @@
                         </td>
                         <td class="tabular-nums">{{ $time }}</td>
                         <td class="is-numeric">{{ $price }}</td>
-                        <td><x-status :is="$status" /></td>
+                        <td><x-ui.status :is="$status" /></td>
                         <td class="is-shrink">
                             <x-ui.icon-button variant="ghost" size="small" aria-label="Actions for {{ $client }}" popovertarget="pv-{{ $i }}-menu"><x-icon.dots /></x-ui.icon-button>
                             <x-ui.menu id="pv-{{ $i }}-menu" label="Actions for {{ $client }}" placement="bottom-end">
@@ -115,17 +115,17 @@
             <h2 class="section-title" id="up-next" style="margin: 0">Up next</h2>
             <div class="status-list">
                 @foreach ($next as $a)
-                    <div class="status-card" data-status="{{ $a['status'] }}">
+                    <x-ui.card padding="small" :status="$a['status']" class="status-card">
                         <span class="status-card__time">{{ $a['time'] }}</span>
                         <span><button type="button" class="cell-link" command="show-modal" commandfor="appointment"
                             data-drawer-src="{{ route('appointments.show', $a['id']) }}" data-drawer-title="{{ $a['client'] }}">{{ $a['client'] }}</button><span class="status-card__meta">{{ $a['service'] }} · {{ $a['stylistName'] }}</span></span>
-                        <x-status :is="$a['status']" />
-                    </div>
+                        <x-ui.status :is="$a['status']" />
+                    </x-ui.card>
                 @endforeach
             </div>
         </section>
 
-        <div class="card card-pad stack" style="gap: var(--space-4)">
+        <div class="card card--padded stack" style="gap: var(--space-4)">
             <h2 class="section-title" style="margin: 0">Quick booking</h2>
             <x-ui.form-control label="Client" name="pv_client">
                 <x-ui.combobox :source="route('combobox.clients')" placeholder="Search clients">
@@ -143,15 +143,15 @@
         </div>
     </div>
 
-    <section class="card card-pad stack" style="gap: var(--space-4); margin-top: var(--space-5)" aria-labelledby="vocab">
+    <section class="card card--padded stack" style="gap: var(--space-4); margin-top: var(--space-5)" aria-labelledby="vocab">
         <div>
             <h2 class="section-title" id="vocab" style="margin: 0">Status vocabulary</h2>
             <p class="muted" style="margin: var(--space-1) 0 0">Every booking is always in exactly one of these. Same word, color and dot shape on every screen.</p>
         </div>
         <dl class="status-legend">
-            @foreach (\App\Support\BookingStatus::ALL as $key => $s)
-                <dt><x-status :is="$key" /></dt>
-                <dd>{{ $s['meaning'] }}</dd>
+            @foreach (\App\Support\BookingStatus::all() as $key => $s)
+                <dt><x-ui.status :is="$key" /></dt>
+                <dd>{{ $s['description'] }}</dd>
             @endforeach
         </dl>
     </section>

@@ -3,7 +3,7 @@
     <p class="page-lead">Change the props on the left. The preview is the real <code>x-ui.button</code> Blade component rendered by the server, so what you see is exactly what you'd ship.</p>
 
     <div class="playground">
-        <form method="GET" action="{{ route('playground') }}" class="card card-pad controls" id="controls">
+        <form method="GET" action="{{ route('playground') }}" class="card card--padded controls" id="controls">
             <x-ui.form-control label="Label" name="label">
                 <x-ui.text-input :value="$s['label']" maxlength="40" />
             </x-ui.form-control>

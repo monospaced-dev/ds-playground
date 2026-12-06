@@ -309,12 +309,13 @@ Route::post('/board/move', function (Request $request) {
         return response()->json(['message' => "Couldn’t save the move for {$a['client']}. It’s back where it was."], 503);
     }
     $status = \App\Support\DemoBoard::COLUMNS[$data['to']]['status'];
-    $label = \App\Support\BookingStatus::ALL[$status]['label'];
+    $label = \App\Support\BookingStatus::label($status);
 
     return response()->json([
         'status' => $status,
         'tone' => \App\Support\DemoBoard::tone($status),
-        'badge' => Blade::render('<x-status :is="$s" />', ['s' => $status]),
+        'ended' => \Monospaced\DesignSystem\Status::find($status)['ended'],
+        'badge' => Blade::render('<x-ui.status :is="$s" />', ['s' => $status]),
         'activity' => Blade::render('<x-ui.timeline-item :tone="$tone" avatar="Ana Reyes" :time="$time" class="is-new"><x-slot:title><strong>Ana Reyes</strong> moved {{ $client }} to {{ $label }}</x-slot:title></x-ui.timeline-item>', [
             'tone' => \App\Support\DemoBoard::tone($status), 'time' => 'Just now', 'client' => $a['client'], 'label' => $label,
         ]),

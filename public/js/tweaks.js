@@ -16,7 +16,8 @@
     shadow: 100,          // % of shadow opacity
     motion: 100,          // % of animation durations; 0 turns motion off
     font: "geist",        // geist | inter | system
-    statusStyle: "badge", // badge | dot | edge (a pattern, not a token)
+    // badge | dot | edge (a pattern, not a token); defaults to the app's config
+    statusStyle: document.documentElement.dataset.statusStyleDefault || "badge",
   };
 
   const RADII = ["radius-small", "radius-medium", "radius-large", "radius-xlarge"];

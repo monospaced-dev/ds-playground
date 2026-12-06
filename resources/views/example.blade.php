@@ -3,7 +3,7 @@
     <p class="page-lead">A small real flow built only from design system components. Submit it empty to see validation, then fill it in: the button switches to its loading state while the server works.</p>
 
     <div class="example">
-        <div class="card card-pad">
+        <div class="card card--padded">
             @if (session('status'))
                 <x-ui.banner variant="success" title="You're booked" dismissible style="margin-bottom: var(--space-5)">
                     {{ session('status') }}
