@@ -51,14 +51,11 @@
             </section>
         </x-slot:details>
         <x-slot:history>
-                <ol class="appt-history">
+                <x-ui.timeline density="compact">
                     @foreach ($a['history'] as [$what, $when, $tone])
-                        <li class="appt-history__item appt-history__item--{{ $tone }}">
-                            <span class="appt-history__what">{{ $what }}</span>
-                            <span class="appt-history__when">{{ $when }}</span>
-                        </li>
+                        <x-ui.timeline-item :tone="$tone" :title="$what" :time="$when" />
                     @endforeach
-                </ol>
+                </x-ui.timeline>
         </x-slot:history>
     </x-ui.tabs>
 

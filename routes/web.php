@@ -2,6 +2,7 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -259,6 +260,34 @@ Route::post('/tabs', function (Request $request) {
 
     return redirect()->route('tabs')->with('toast', "Saved: reminders {$reminder}, {$data['density']} rows");
 })->name('tabs.store');
+
+Route::view('/board', 'board')->name('board');
+
+// A card moved on the board. Nothing is stored (the playground has no database): this checks
+// the move and answers with the card's new status badge and a line for the activity timeline.
+Route::post('/board/move', function (Request $request) {
+    $data = $request->validate([
+        'id' => ['required', 'integer'],
+        'to' => ['required', 'in:'.implode(',', array_keys(\App\Support\DemoBoard::COLUMNS))],
+    ]);
+    $a = \App\Support\DemoDay::find($data['id']) ?? abort(404);
+    usleep(250_000);
+    if ($request->boolean('fail')) {
+        return response()->json(['message' => "Couldn’t save the move for {$a['client']}. It’s back where it was."], 503);
+    }
+    $status = \App\Support\DemoBoard::COLUMNS[$data['to']]['status'];
+    $label = \App\Support\BookingStatus::ALL[$status]['label'];
+
+    return response()->json([
+        'status' => $status,
+        'tone' => \App\Support\DemoBoard::tone($status),
+        'badge' => Blade::render('<x-status :is="$s" />', ['s' => $status]),
+        'activity' => Blade::render('<x-ui.timeline-item :tone="$tone" avatar="Ana Reyes" :time="$time" class="is-new"><x-slot:title><strong>Ana Reyes</strong> moved {{ $client }} to {{ $label }}</x-slot:title></x-ui.timeline-item>', [
+            'tone' => \App\Support\DemoBoard::tone($status), 'time' => 'Just now', 'client' => $a['client'], 'label' => $label,
+        ]),
+        'message' => "{$a['client']}: {$label}",
+    ]);
+})->name('board.move');
 
 Route::view('/calendar', 'calendar')->name('calendar');
 

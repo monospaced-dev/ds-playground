@@ -4,6 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title }} · Design system</title>
 
     {{-- Design system: tokens, base, component CSS, ds.js, font preload, theme before first paint --}}
@@ -43,6 +44,7 @@
             <a href="{{ route('tabs') }}" @if (request()->routeIs('tabs')) aria-current="page" @endif>Tabs</a>
             <a href="{{ route('data') }}" @if (request()->routeIs('data')) aria-current="page" @endif>Data</a>
             <a href="{{ route('calendar') }}" @if (request()->routeIs('calendar')) aria-current="page" @endif>Calendar</a>
+            <a href="{{ route('board') }}" @if (request()->routeIs('board')) aria-current="page" @endif>Board</a>
             <a href="{{ route('gallery') }}" @if (request()->routeIs('gallery')) aria-current="page" @endif>Gallery</a>
             <a href="{{ route('example') }}" @if (request()->routeIs('example')) aria-current="page" @endif>Example</a>
         </nav>
