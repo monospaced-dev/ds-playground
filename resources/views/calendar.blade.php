@@ -22,17 +22,8 @@
         'leo' => ['label' => 'Leo Park', 'meta' => '2 booked', 'avatar' => 'Leo Park'],
         'sam' => ['label' => 'Sam Diaz', 'meta' => '2 booked', 'avatar' => 'Sam Diaz'],
     ];
-    // [column, start, end, client, service, status key, lane, lanes]
-    $day = [
-        ['leo', '08:30', '09:00', 'Grace Liu', 'Trim', 'completed'],
-        ['sam', '09:00', '09:30', 'Omar Haddad', 'Beard trim', 'no_show'],
-        ['ana', '09:30', '11:30', 'Maria Lopez', 'Color', 'in_service', 0, 2],
-        ['leo', '10:15', '10:45', 'James Carter', 'Haircut', 'checked_in'],
-        ['ana', '11:00', '11:45', 'Priya Shah', 'Blowout', 'deposit_due', 1, 2],
-        ['sam', '13:30', '14:00', 'Daniel Kim', 'Haircut', 'confirmed'],
-        ['ana', '14:15', '14:45', 'Hannah Wells', 'Consultation', 'cancelled'],
-        ['ana', '15:00', '17:00', 'Sofia Rossi', 'Color and cut', 'pending'],
-    ];
+    // Saturday's appointments, shared with Preview and the appointment drawer
+    $day = \App\Support\DemoDay::all();
     $tone = fn (string $status) => BookingStatus::ALL[$status]['variant'];
     $lunch = [['12:00', '13:00']];
 
@@ -121,16 +112,17 @@
             <div class="cal-section-head">
                 <div>
                     <h2 class="section-title" id="day-title" style="margin: 0">Day schedule by stylist</h2>
-                    <p class="muted" style="margin: var(--space-1) 0 0">Saturday, December 12. Click empty time to book; lunch is blocked. Ana’s two overlapping clients sit side by side.</p>
+                    <p class="muted" style="margin: var(--space-1) 0 0">Saturday, December 12. Click an appointment for its details, or empty time to book; lunch is blocked. Ana’s two overlapping clients sit side by side.</p>
                 </div>
             </div>
             <x-ui.schedule :columns="$stylists" from="08:00" to="18:00" now="10:40" slots :closed="['ana' => $lunch, 'leo' => [['12:00', '13:00'], ['16:00', '18:00']], 'sam' => $lunch]"
                 label="Saturday’s schedule by stylist" style="--schedule-max-height: 640px" data-day-schedule>
-                @foreach ($day as $e)
-                    <x-ui.schedule-event :column="$e[0]" :start="$e[1]" :end="$e[2]" :title="$e[3]" :meta="$e[4]"
-                        :tone="$tone($e[5])" :muted="in_array($e[5], ['completed', 'cancelled'])"
-                        :lane="$e[6] ?? 0" :lanes="$e[7] ?? 1" data-status="{{ $e[5] }}"
-                        onclick="toast('{{ $e[3] }} · {{ BookingStatus::ALL[$e[5]]['label'] }}')" />
+                @foreach ($day as $a)
+                    <x-ui.schedule-event :column="$a['stylist']" :start="$a['start']" :end="$a['end']" :title="$a['client']" :meta="$a['service']"
+                        :tone="$tone($a['status'])" :muted="in_array($a['status'], ['completed', 'cancelled'])"
+                        :lane="$a['lane']" :lanes="$a['lanes']" data-status="{{ $a['status'] }}"
+                        command="show-modal" commandfor="appointment"
+                        data-drawer-src="{{ route('appointments.show', $a['id']) }}" data-drawer-title="{{ $a['client'] }}" />
                 @endforeach
             </x-ui.schedule>
         </section>
@@ -146,6 +138,8 @@
             </x-ui.schedule>
         </section>
     </div>
+
+    <x-ui.drawer id="appointment" title="Appointment" />
 
     <script>
         // Booking: show open times for the chosen day

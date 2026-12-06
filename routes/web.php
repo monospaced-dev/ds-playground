@@ -234,6 +234,14 @@ Route::post('/combobox', function (Request $request) {
     return redirect()->route('combobox')->with('toast', "{$service} booked for {$client}");
 })->name('combobox.store');
 
+// One appointment. A drawer loads this and keeps just its panel; opened directly, it's a page.
+Route::get('/appointments/{id}', function (string $id) {
+    $a = \App\Support\DemoDay::find($id) ?? abort(404);
+    usleep(300_000); // so the loading state is visible
+
+    return view('appointment', ['a' => $a]);
+})->whereNumber('id')->name('appointments.show');
+
 Route::view('/calendar', 'calendar')->name('calendar');
 
 Route::post('/calendar', function (Request $request) {

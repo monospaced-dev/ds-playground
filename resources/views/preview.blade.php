@@ -1,15 +1,6 @@
 @php
-    // [client, service, stylist, time, price, status key from App\Support\BookingStatus]
-    $today = [
-        ['Grace Liu', 'Trim', 'Leo Park', '8:30 AM', '$35.00', 'completed'],
-        ['Omar Haddad', 'Beard trim', 'Sam Diaz', '9:00 AM', '$25.00', 'no_show'],
-        ['Maria Lopez', 'Color', 'Ana Reyes', '9:30 AM', '$85.00', 'in_service'],
-        ['James Carter', 'Haircut', 'Leo Park', '10:15 AM', '$40.00', 'checked_in'],
-        ['Priya Shah', 'Blowout', 'Ana Reyes', '11:00 AM', '$45.00', 'deposit_due'],
-        ['Daniel Kim', 'Haircut', 'Sam Diaz', '1:30 PM', '$40.00', 'confirmed'],
-        ['Hannah Wells', 'Consultation', 'Ana Reyes', '2:15 PM', '$0.00', 'cancelled'],
-        ['Sofia Rossi', 'Color and cut', 'Ana Reyes', '3:00 PM', '$125.00', 'pending'],
-    ];
+    // Today's appointments, shared with the Calendar page and the appointment drawer
+    $today = \App\Support\DemoDay::all();
     $next = array_slice($today, 2, 4);
 @endphp
 
@@ -67,13 +58,18 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach ($today as $i => [$client, $service, $stylist, $time, $price, $status])
+                @foreach ($today as $a)
+                    @php
+                        ['id' => $i, 'client' => $client, 'service' => $service, 'stylistName' => $stylist, 'time' => $time, 'status' => $status] = $a;
+                        $price = '$'.number_format($a['price'], 2);
+                    @endphp
                     <tr data-status="{{ $status }}">
                         <td>
                             <div class="cell-entity">
                                 <x-ui.avatar :name="$client" decorative />
                                 <div class="cell-entity__text">
-                                    <span class="cell-entity__name">{{ $client }}</span>
+                                    <button type="button" class="cell-entity__name cell-link" command="show-modal" commandfor="appointment"
+                                        data-drawer-src="{{ route('appointments.show', $i) }}" data-drawer-title="{{ $client }}">{{ $client }}</button>
                                     <span class="cell-entity__meta">{{ $service }}</span>
                                 </div>
                             </div>
@@ -90,6 +86,10 @@
                         <td class="is-shrink">
                             <x-ui.icon-button variant="ghost" size="small" aria-label="Actions for {{ $client }}" popovertarget="pv-{{ $i }}-menu"><x-icon.dots /></x-ui.icon-button>
                             <x-ui.menu id="pv-{{ $i }}-menu" label="Actions for {{ $client }}" placement="bottom-end">
+                                <x-ui.menu-item command="show-modal" commandfor="appointment" data-drawer-src="{{ route('appointments.show', $i) }}" data-drawer-title="{{ $client }}">
+                                    <x-slot:icon><x-icon.info /></x-slot:icon>
+                                    Open details
+                                </x-ui.menu-item>
                                 <x-ui.menu-item onclick="toast('{{ $client }} checked in')">
                                     <x-slot:icon><x-icon.check /></x-slot:icon>
                                     Check in
@@ -114,11 +114,12 @@
         <section class="stack" style="gap: var(--space-3)" aria-labelledby="up-next">
             <h2 class="section-title" id="up-next" style="margin: 0">Up next</h2>
             <div class="status-list">
-                @foreach ($next as [$client, $service, $stylist, $time, $price, $status])
-                    <div class="status-card" data-status="{{ $status }}">
-                        <span class="status-card__time">{{ $time }}</span>
-                        <span>{{ $client }}<span class="status-card__meta">{{ $service }} · {{ $stylist }}</span></span>
-                        <x-status :is="$status" />
+                @foreach ($next as $a)
+                    <div class="status-card" data-status="{{ $a['status'] }}">
+                        <span class="status-card__time">{{ $a['time'] }}</span>
+                        <span><button type="button" class="cell-link" command="show-modal" commandfor="appointment"
+                            data-drawer-src="{{ route('appointments.show', $a['id']) }}" data-drawer-title="{{ $a['client'] }}">{{ $a['client'] }}</button><span class="status-card__meta">{{ $a['service'] }} · {{ $a['stylistName'] }}</span></span>
+                        <x-status :is="$a['status']" />
                     </div>
                 @endforeach
             </div>
@@ -157,6 +158,9 @@
             @endforeach
         </dl>
     </section>
+
+    {{-- One drawer for every appointment: each button says which one to load --}}
+    <x-ui.drawer id="appointment" title="Appointment" />
 
     <x-ui.dialog id="walk-in" title="Add a walk-in" description="Fits the next open slot with whoever is free.">
         <div class="stack" style="gap: var(--space-4)">

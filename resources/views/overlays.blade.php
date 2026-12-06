@@ -9,8 +9,8 @@
 @endphp
 
 <x-layout title="Overlays">
-    <h1 class="page-title">Dialog and menu</h1>
-    <p class="page-lead">Both live in the browser's top layer: native <code>&lt;dialog&gt;</code> and the Popover API. Escape closes them, focus moves in and comes back, and nothing needs a z-index.</p>
+    <h1 class="page-title">Dialog, drawer and menu</h1>
+    <p class="page-lead">All three live in the browser's top layer: native <code>&lt;dialog&gt;</code> and the Popover API. Escape closes them, focus moves in and comes back, and nothing needs a z-index.</p>
 
     <div class="stack">
         <section class="card card-pad">
@@ -24,6 +24,20 @@
                 <x-ui.button variant="danger" command="show-modal" commandfor="cancel-appointment">Cancel appointment</x-ui.button>
             </div>
             <p class="muted" style="margin-bottom: 0">Try Escape, clicking outside, and Tab. The reschedule form validates on the server and reopens with its errors.</p>
+        </section>
+
+        <section class="card card-pad">
+            <h2 class="section-title">Drawer</h2>
+            <div class="row">
+                <x-ui.button command="show-modal" commandfor="edit-client">
+                    <x-slot:leading><x-icon.user /></x-slot:leading>
+                    Edit client
+                </x-ui.button>
+                <x-ui.button command="show-modal" commandfor="filters">Filters</x-ui.button>
+                <x-ui.button command="show-modal" commandfor="appointment" data-drawer-src="{{ route('appointments.show', 3) }}" data-drawer-title="Maria Lopez">Load an appointment</x-ui.button>
+                <x-ui.button command="show-modal" commandfor="appointment" data-drawer-src="/appointments/999" data-drawer-title="Missing appointment">Load one that fails</x-ui.button>
+            </div>
+            <p class="muted" style="margin-bottom: 0">A form on the right, filters on the left, and one drawer that loads any appointment from the server: placeholder lines while it loads, and Try again if it fails. On a phone, drawers come up from the bottom.</p>
         </section>
 
         <section class="card card-pad">
@@ -89,6 +103,61 @@
     </x-ui.menu>
 
     {{-- Dialogs live at the end of the page; any button can open them with commandfor --}}
+
+    <x-ui.drawer id="edit-client" title="Edit client" description="Maria Lopez · client since 2023">
+        <form id="edit-client-form" class="stack" style="gap: var(--space-4)" novalidate>
+            <x-ui.form-control label="Name" name="ec_name">
+                <x-ui.text-input value="Maria Lopez" autocomplete="off" />
+            </x-ui.form-control>
+            <x-ui.form-control label="Phone" name="ec_phone">
+                <x-ui.text-input type="tel" value="(210) 555-0142" />
+            </x-ui.form-control>
+            <x-ui.form-control label="Email" name="ec_email" optional>
+                <x-ui.text-input type="email" value="maria@example.com" />
+            </x-ui.form-control>
+            <x-ui.form-control label="Usual stylist" name="ec_stylist">
+                <x-ui.combobox :options="\App\Support\DemoServices::stylists()" value="ana" />
+            </x-ui.form-control>
+            <x-ui.form-control label="Notes" name="ec_notes" hint="Only staff see these.">
+                <x-ui.textarea rows="4">Allergic to PPD; use the ammonia-free line. Coffee, oat milk.</x-ui.textarea>
+            </x-ui.form-control>
+            <x-ui.toggle name="ec_reminders" label="Text appointment reminders" checked />
+        </form>
+        <x-slot:footer>
+            <x-ui.button data-drawer-close>Cancel</x-ui.button>
+            <x-ui.button variant="primary" type="submit" form="edit-client-form">Save changes</x-ui.button>
+        </x-slot:footer>
+    </x-ui.drawer>
+
+    <x-ui.drawer id="filters" title="Filters" side="start" size="small">
+        <div class="stack" style="gap: var(--space-5)">
+            <x-ui.choice-group label="Status" name="f_status[]" :selected="['confirmed', 'checked_in']">
+                @foreach (['confirmed' => 'Confirmed', 'checked_in' => 'Checked in', 'deposit_due' => 'Deposit due', 'pending' => 'Pending', 'no_show' => 'No-show'] as $v => $l)
+                    <x-ui.checkbox :value="$v" :label="$l" />
+                @endforeach
+            </x-ui.choice-group>
+            <x-ui.choice-group label="Stylist" name="f_stylist" selected="all">
+                <x-ui.radio value="all" label="Everyone" />
+                <x-ui.radio value="ana" label="Ana Reyes" />
+                <x-ui.radio value="leo" label="Leo Park" />
+                <x-ui.radio value="sam" label="Sam Diaz" />
+            </x-ui.choice-group>
+        </div>
+        <x-slot:footer>
+            <x-ui.button variant="ghost" onclick="this.closest('dialog').querySelectorAll('input[type=checkbox]').forEach(c => c.checked = false)">Clear</x-ui.button>
+            <x-ui.button variant="primary" data-drawer-close onclick="toast({ message: 'Filters applied', variant: 'info' })">Show results</x-ui.button>
+        </x-slot:footer>
+    </x-ui.drawer>
+
+    <x-ui.drawer id="appointment" title="Appointment" />
+
+    <script>
+        document.getElementById("edit-client-form").addEventListener("submit", (event) => {
+            event.preventDefault();
+            event.target.closest("dialog").close();
+            toast({ message: "Client saved", variant: "success" });
+        });
+    </script>
 
     <x-ui.dialog id="deposit-info" title="What's a deposit?" size="small">
         <p style="margin: 0">A $20 deposit holds your spot. It comes off the final price, and you get it back if you cancel more than 24 hours ahead.</p>
