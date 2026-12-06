@@ -59,4 +59,14 @@ class QualityPassTest extends TestCase
         $this->assertSame(3, substr_count($tokens, '--backdrop-strong:'));
         $this->assertStringNotContainsString('rgb(13 10 13', $overlay);
     }
+
+    public function test_days_that_cant_be_chosen_are_lighter_not_faded(): void
+    {
+        $css = file_get_contents(base_path('../design-system/resources/css/calendar.css'));
+        $start = strpos($css, '.calendar__day[aria-disabled="true"] {');
+        $rule = substr($css, $start, strpos($css, '}', $start) - $start);
+        $this->assertStringNotContainsString('opacity', $rule);
+        $this->assertStringContainsString('line-through', $rule);
+        $this->assertStringContainsString('var(--fgColor-muted) 80%, var(--bgColor-default)', $rule);
+    }
 }

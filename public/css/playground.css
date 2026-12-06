@@ -114,7 +114,7 @@ body { margin: 0; min-height: 100vh; background: var(--bgColor-inset); }
 .cal-legend { display: grid; grid-template-columns: 20px auto; gap: var(--space-2) var(--space-1); align-items: center; margin-top: auto; color: var(--fgColor-muted); font-size: var(--text-caption-size); }
 .cal-legend__dot { position: static; display: block; margin: 0 auto; width: 6px; height: 6px; }
 .cal-legend__struck { text-align: center; }
-.cal-legend__struck { text-decoration: line-through; opacity: 0.6; font-variant-numeric: tabular-nums; }
+.cal-legend__struck { color: color-mix(in oklab, var(--fgColor-muted) 80%, var(--bgColor-default)); text-decoration: line-through; text-decoration-color: color-mix(in oklab, var(--fgColor-muted) 60%, transparent); font-variant-numeric: tabular-nums; } /* the same as a closed day */
 .cal-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: var(--space-5); }
 .cal-output { margin: var(--space-3) 0 0; font-size: var(--text-small-size); font-variant-numeric: tabular-nums; }
 .cal-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: var(--space-4); align-items: start; }
