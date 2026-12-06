@@ -65,17 +65,13 @@
             <x-ui.table label="Appointments" hover selectable :density="$compact ? 'compact' : 'default'">
                 <x-slot:header>
                     <h2 class="table-bar__title">Appointments</h2>
-                    <nav class="segmented" aria-label="Filter by status" style="margin-inline-start: var(--space-2)">
-                        @foreach ($filterLabels as $key => $text)
-                            <x-ui.button variant="ghost" size="small"
-                                :href="request()->fullUrlWithQuery(['status' => $key === 'all' ? null : $key])"
-                                :aria-current="$status === $key ? 'page' : null">{{ $text }}</x-ui.button>
-                        @endforeach
-                    </nav>
+                    <x-ui.segmented-control label="Filter by status" size="small" :value="$status" style="margin-inline-start: var(--space-2)"
+                        :options="collect($filterLabels)->map(fn ($text, $key) => ['label' => $text, 'href' => request()->fullUrlWithQuery(['status' => $key === 'all' ? null : $key])])->all()" />
                     <span class="table-bar__spacer"></span>
-                    <x-ui.button variant="ghost" size="small" :href="request()->fullUrlWithQuery(['density' => $compact ? null : 'compact'])">
-                        {{ $compact ? 'Comfortable' : 'Compact' }}
-                    </x-ui.button>
+                    <x-ui.segmented-control label="Row density" size="small" :value="$compact ? 'compact' : 'comfortable'" :options="[
+                        'comfortable' => ['label' => 'Comfortable', 'href' => request()->fullUrlWithQuery(['density' => null])],
+                        'compact' => ['label' => 'Compact', 'href' => request()->fullUrlWithQuery(['density' => 'compact'])],
+                    ]" />
                     <x-ui.button variant="primary" size="small">
                         <x-slot:leading><x-icon.plus /></x-slot:leading>
                         New appointment

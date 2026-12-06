@@ -242,6 +242,24 @@ Route::get('/appointments/{id}', function (string $id) {
     return view('appointment', ['a' => $a]);
 })->whereNumber('id')->name('appointments.show');
 
+// Tabs page: ?view= picks the link tab and ?range= the link segmented control, like real page switches
+Route::get('/tabs', function (Request $request) {
+    $view = in_array($request->query('view'), ['day', 'week', 'month'], true) ? $request->query('view') : 'week';
+    $range = in_array($request->query('range'), ['today', 'week', 'month'], true) ? $request->query('range') : 'today';
+
+    return view('tabs', compact('view', 'range'));
+})->name('tabs');
+
+Route::post('/tabs', function (Request $request) {
+    $data = $request->validate([
+        'reminder' => ['required', 'in:day,hours,off'],
+        'density' => ['required', 'in:comfortable,compact'],
+    ], ['reminder.required' => 'Choose when to send reminders.']);
+    $reminder = ['day' => 'a day before', 'hours' => '2 hours before', 'off' => 'off'][$data['reminder']];
+
+    return redirect()->route('tabs')->with('toast', "Saved: reminders {$reminder}, {$data['density']} rows");
+})->name('tabs.store');
+
 Route::view('/calendar', 'calendar')->name('calendar');
 
 Route::post('/calendar', function (Request $request) {

@@ -40,6 +40,7 @@
             <a href="{{ route('choices') }}" @if (request()->routeIs('choices')) aria-current="page" @endif>Choices</a>
             <a href="{{ route('feedback') }}" @if (request()->routeIs('feedback')) aria-current="page" @endif>Feedback</a>
             <a href="{{ route('overlays') }}" @if (request()->routeIs('overlays')) aria-current="page" @endif>Overlays</a>
+            <a href="{{ route('tabs') }}" @if (request()->routeIs('tabs')) aria-current="page" @endif>Tabs</a>
             <a href="{{ route('data') }}" @if (request()->routeIs('data')) aria-current="page" @endif>Data</a>
             <a href="{{ route('calendar') }}" @if (request()->routeIs('calendar')) aria-current="page" @endif>Calendar</a>
             <a href="{{ route('gallery') }}" @if (request()->routeIs('gallery')) aria-current="page" @endif>Gallery</a>
@@ -53,11 +54,11 @@
                 </x-slot:leading>
                 Tweaks
             </x-ui.button>
-            <div class="segmented" role="group" aria-label="Color mode">
-                <x-ui.icon-button variant="ghost" size="small" aria-label="Light" data-theme-option="light"><x-icon.sun /></x-ui.icon-button>
-                <x-ui.icon-button variant="ghost" size="small" aria-label="Dark" data-theme-option="dark"><x-icon.moon /></x-ui.icon-button>
-                <x-ui.icon-button variant="ghost" size="small" aria-label="System" data-theme-option="system"><x-icon.monitor /></x-ui.icon-button>
-            </div>
+            <x-ui.segmented-control label="Color mode" name="color_mode" size="small" :options="[
+                'light' => ['label' => 'Light', 'icon' => 'sun', 'iconOnly' => true, 'attributes' => ['data-theme-option' => 'light']],
+                'dark' => ['label' => 'Dark', 'icon' => 'moon', 'iconOnly' => true, 'attributes' => ['data-theme-option' => 'dark']],
+                'system' => ['label' => 'System', 'icon' => 'monitor', 'iconOnly' => true, 'attributes' => ['data-theme-option' => 'system']],
+            ]" />
         </div>
     </header>
 

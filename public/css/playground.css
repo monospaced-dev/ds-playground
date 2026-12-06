@@ -12,11 +12,13 @@ body { margin: 0; min-height: 100vh; background: var(--bgColor-inset); }
   background: var(--bgColor-default);
   box-shadow: 0 1px 0 var(--borderColor-muted);
 }
-.brand { display: flex; align-items: center; gap: var(--space-2); font-weight: var(--fontWeight-semibold); color: var(--fgColor-default); text-decoration: none; }
+.brand { display: flex; align-items: center; flex-shrink: 0; gap: var(--space-2); white-space: nowrap; font-weight: var(--fontWeight-semibold); color: var(--fgColor-default); text-decoration: none; }
 .brand-mark { width: 20px; height: 20px; border-radius: var(--radius-small); background: var(--primary-bgColor); box-shadow: var(--shadow-inset-highlight); }
-.nav { display: flex; gap: var(--space-1); }
+/* Many pages now: the nav scrolls sideways rather than squeezing the brand */
+.nav { display: flex; gap: var(--space-1); min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.nav::-webkit-scrollbar { display: none; }
 .nav a {
-  padding: 6px 10px; border-radius: var(--radius-medium);
+  flex-shrink: 0; white-space: nowrap; padding: 6px 10px; border-radius: var(--radius-medium);
   color: var(--fgColor-muted); text-decoration: none; font-weight: var(--fontWeight-medium);
   transition: background-color var(--duration-fast) var(--easing-out), color var(--duration-fast) var(--easing-out);
 }
@@ -24,9 +26,6 @@ body { margin: 0; min-height: 100vh; background: var(--bgColor-inset); }
 .nav a[aria-current="page"] { color: var(--fgColor-default); background: var(--control-transparent-bgColor-hover); }
 .header-end { margin-left: auto; display: flex; align-items: center; gap: var(--space-2); }
 
-/* segmented theme switch, built from ghost buttons */
-.segmented { display: inline-flex; gap: 2px; padding: 2px; border-radius: var(--radius-large); background: var(--bgColor-muted); }
-.segmented .btn[aria-pressed="true"], .segmented .btn[aria-current="page"] { --btn-bg: var(--control-bgColor-rest); --btn-bg-hover: var(--control-bgColor-rest); --btn-shadow: var(--shadow-xs); }
 
 /* ---- page ---- */
 .page { max-width: 1120px; margin: 0 auto; padding: var(--space-6) var(--space-5) var(--space-9); }
@@ -157,3 +156,34 @@ body { margin: 0; min-height: 100vh; background: var(--bgColor-inset); }
 /* A client name that opens the drawer: reads as a name, behaves as a button */
 .cell-link { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: var(--fontWeight-medium); text-align: start; cursor: pointer; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 3px; transition: text-decoration-color var(--duration-fast) var(--easing-out); }
 .cell-link:hover { text-decoration-color: currentColor; }
+/* Tabs in the appointment drawer: attached under the header, and they stay while the body scrolls */
+.drawer__body > .appt-tabs > .tabs__list {
+  position: sticky;
+  top: calc(-1 * var(--space-5));
+  z-index: 2;
+  margin: calc(-1 * var(--space-5)) calc(-1 * var(--space-5)) 0;
+  padding-inline: var(--space-3);
+  background-color: var(--bgColor-overlay);
+}
+.appt-tabs .tabs__panel { padding-top: var(--space-5); }
+.appt-page .appt-tabs > .tabs__list { margin: 0 0 0; padding-inline: var(--space-3); }
+
+/* ---- tabs page ---- */
+.tb-profile { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-4); }
+.tb-profile p { margin: 0; }
+.tb-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--space-3); }
+.tb-stat { padding: var(--space-3); border-radius: var(--radius-large); background: var(--bgColor-muted); }
+.tb-stat strong { display: block; font-size: var(--text-title-size); font-variant-numeric: tabular-nums; }
+.tb-rows { list-style: none; margin: 0; padding: 0; }
+.tb-rows li { display: flex; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) 0; box-shadow: inset 0 -1px 0 var(--borderColor-muted); font-size: var(--text-small-size); }
+.tb-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-3); margin-bottom: var(--space-4); }
+.tb-board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
+.tb-board__col { padding: var(--space-2); border-radius: var(--radius-large); background: var(--bgColor-muted); display: grid; gap: var(--space-2); align-content: start; }
+.tb-board__col h3 { margin: 2px var(--space-1) var(--space-1); font-size: var(--text-caption-size); color: var(--fgColor-muted); font-weight: var(--fontWeight-medium); }
+.tb-board__card { padding: var(--space-2) var(--space-3); border-radius: var(--radius-medium); background: var(--bgColor-default); box-shadow: 0 0 0 1px var(--borderColor-muted), var(--shadow-xs); font-size: var(--text-small-size); }
+.tb-board__card span { display: block; color: var(--fgColor-muted); font-size: var(--text-caption-size); }
+.tb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--space-5); align-items: start; }
+.tb-demo-label { margin: 0 0 var(--space-2); font-size: var(--text-small-size); color: var(--fgColor-muted); }
+
+/* A hidden layout stays hidden even though the board is display: grid */
+[data-layout][hidden] { display: none; }
