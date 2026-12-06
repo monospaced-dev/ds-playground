@@ -192,6 +192,7 @@
   --bgColor-default: #FFFFFF;
   --bgColor-muted: var(--neutral-2);
   --bgColor-inset: var(--neutral-1);
+  --bgColor-overlay: #FFFFFF; /* dialogs, menus: raised surfaces */
   --fgColor-default: var(--neutral-12);
   --fgColor-muted: var(--neutral-9);
   --fgColor-link: var(--primary-10);
@@ -328,6 +329,7 @@
   --bgColor-default: var(--neutral-1);
   --bgColor-muted: var(--neutral-3);
   --bgColor-inset: var(--neutral-2);
+  --bgColor-overlay: var(--neutral-3); /* dialogs, menus: lighter than the page in dark mode */
   --fgColor-default: var(--neutral-12);
   --fgColor-muted: var(--neutral-9);
   --fgColor-link: var(--primary-10);
@@ -462,6 +464,7 @@
     --bgColor-default: var(--neutral-1);
     --bgColor-muted: var(--neutral-3);
     --bgColor-inset: var(--neutral-2);
+    --bgColor-overlay: var(--neutral-3);
     --fgColor-default: var(--neutral-12);
     --fgColor-muted: var(--neutral-9);
     --fgColor-link: var(--primary-10);

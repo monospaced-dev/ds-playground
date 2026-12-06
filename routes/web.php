@@ -133,6 +133,29 @@ Route::post('/feedback/toast', function (Request $request) {
     return back()->with('toast', ['message' => $messages[$variant], 'variant' => $variant]);
 })->name('feedback.toast');
 
+Route::view('/overlays', 'overlays')->name('overlays');
+
+Route::post('/overlays/cancel', fn () => redirect()->route('overlays')->with('toast', [
+    'message' => 'Appointment cancelled',
+    'action' => ['label' => 'Undo', 'href' => route('overlays')],
+]))->name('overlays.cancel');
+
+Route::post('/overlays/reschedule', function (Request $request) {
+    $data = $request->validate([
+        'date' => ['required', 'date', 'after_or_equal:today'],
+        'time' => ['required', 'in:09:00,10:30,13:00,14:30,16:00'],
+        'note' => ['nullable', 'string', 'max:300'],
+    ], [
+        'time.required' => 'Pick a time.',
+        'time.in' => 'Pick one of the open times.',
+        'date.after_or_equal' => 'Pick today or a later date.',
+    ]);
+
+    $when = Carbon::parse("{$data['date']} {$data['time']}")->format('D, M j \\a\\t g:i A');
+
+    return redirect()->route('overlays')->with('toast', "Moved to {$when}");
+})->name('overlays.reschedule');
+
 Route::view('/example', 'example')->name('example');
 
 Route::post('/example', function (Request $request) {

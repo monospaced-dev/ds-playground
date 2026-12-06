@@ -20,6 +20,7 @@ class DesignSystemTest extends TestCase
             'forms: disabled textarea' => ['/forms?control=textarea&disabled=1'],
             'choices' => ['/choices'],
             'feedback' => ['/feedback'],
+            'overlays' => ['/overlays'],
             'gallery' => ['/gallery'],
             'example' => ['/example'],
         ];
@@ -129,6 +130,55 @@ class DesignSystemTest extends TestCase
         $this->withSession(['toast' => 'Settings saved'])
             ->get('/feedback')
             ->assertSee('[{"message":"Settings saved"}]', false);
+    }
+
+    public function test_dialogs_are_named_and_wired_to_their_buttons(): void
+    {
+        $html = $this->flatten($this->get('/overlays')->getContent());
+
+        $this->assertStringContainsString('<dialog id="cancel-appointment"', $html);
+        $this->assertStringContainsString('aria-labelledby="cancel-appointment-title"', $html);
+        $this->assertStringContainsString('aria-describedby="cancel-appointment-description"', $html);
+        $this->assertStringContainsString('closedby="any"', $html);
+        $this->assertStringContainsString('command="show-modal" commandfor="cancel-appointment"', $html);
+        $this->assertStringContainsString('command="close" commandfor="cancel-appointment"', $html);
+        $this->assertStringNotContainsString('data-open', $html);
+    }
+
+    public function test_menus_are_popovers_with_menu_items(): void
+    {
+        $html = $this->flatten($this->get('/overlays')->getContent());
+
+        $this->assertStringContainsString('id="appt-1-menu" popover role="menu"', $html);
+        $this->assertStringContainsString('popovertarget="appt-1-menu"', $html);
+        $this->assertStringContainsString('role="menuitem" tabindex="-1"', $html);
+        $this->assertStringContainsString('aria-disabled="true"', $html);
+        $this->assertStringContainsString("toast('Reminder sent to Maria Lopez')", html_entity_decode($html, ENT_QUOTES));
+    }
+
+    public function test_cancelling_from_the_dialog_confirms_with_a_toast(): void
+    {
+        $this->from('/overlays')->followingRedirects()
+            ->post('/overlays/cancel')
+            ->assertOk()
+            ->assertSee('"message":"Appointment cancelled"', false);
+    }
+
+    public function test_an_invalid_reschedule_reopens_the_dialog_with_errors(): void
+    {
+        $response = $this->from('/overlays')->followingRedirects()
+            ->post('/overlays/reschedule', ['date' => now()->addDay()->toDateString()]);
+
+        $response->assertOk()->assertSee('Pick a time.');
+        $this->assertMatchesRegularExpression('/<dialog id="reschedule"[^>]*data-open/', $this->flatten($response->getContent()));
+    }
+
+    public function test_a_valid_reschedule_confirms_the_new_time(): void
+    {
+        $this->from('/overlays')->followingRedirects()
+            ->post('/overlays/reschedule', ['date' => '2030-01-15', 'time' => '14:30'])
+            ->assertOk()
+            ->assertSee('Moved to Tue, Jan 15 at 2:30 PM');
     }
 
     /** Components put each attribute on its own line; collapse whitespace to compare. */

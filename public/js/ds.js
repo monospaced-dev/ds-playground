@@ -213,3 +213,176 @@ document.addEventListener("DOMContentLoaded", () => {
     try { JSON.parse(data.textContent).forEach((t) => toast(t)); } catch (_) {}
   });
 })();
+
+// ---- dialogs -------------------------------------------------------------------
+(function () {
+  // Invoker Commands (command / commandfor) are native in current browsers.
+  // For older ones, handle the few commands the design system uses.
+  const nativeCommands = "command" in HTMLButtonElement.prototype;
+  if (!nativeCommands) {
+    document.addEventListener("click", (event) => {
+      const invoker = event.target.closest("button[commandfor]");
+      if (!invoker || invoker.getAttribute("aria-disabled") === "true") return;
+      const target = document.getElementById(invoker.getAttribute("commandfor"));
+      if (!target) return;
+      const command = invoker.getAttribute("command");
+      if (command === "show-modal" && !target.open) target.showModal();
+      else if (command === "close" && target.open) target.close(invoker.value || "");
+      else if (command === "request-close" && target.open) (target.requestClose || target.close).call(target);
+      else if (command === "toggle-popover") target.togglePopover();
+      else if (command === "show-popover") target.showPopover();
+      else if (command === "hide-popover") target.hidePopover();
+    });
+  }
+
+  // closedby="any": click outside the dialog (on the backdrop) closes it
+  if (!("closedBy" in HTMLDialogElement.prototype)) {
+    document.addEventListener("click", (event) => {
+      const dialog = event.target;
+      if (!(dialog instanceof HTMLDialogElement) || !dialog.open) return;
+      if (dialog.getAttribute("closedby") !== "any") return;
+      const r = dialog.getBoundingClientRect();
+      const inside = event.clientX >= r.left && event.clientX <= r.right && event.clientY >= r.top && event.clientY <= r.bottom;
+      if (!inside) dialog.close();
+    });
+    // closedby="none": Escape shouldn't close it either
+    document.addEventListener("cancel", (event) => {
+      if (event.target instanceof HTMLDialogElement && event.target.getAttribute("closedby") === "none") event.preventDefault();
+    }, true);
+  }
+
+  // <x-ui.dialog open> opens once the page is ready (e.g. to show validation errors)
+  document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll("dialog[data-open]").forEach((dialog) => dialog.showModal());
+  });
+})();
+
+// ---- menus -----------------------------------------------------------------------
+(function () {
+  const GAP = 4;
+  const EDGE = 8;
+
+  const items = (menu) => [...menu.querySelectorAll('[role="menuitem"]')];
+  const enabled = (menu) => items(menu).filter((i) => i.getAttribute("aria-disabled") !== "true");
+  const invokerOf = (menu) => menu._invoker || document.querySelector(`[popovertarget="${menu.id}"]`);
+
+  // Mark every menu button for screen readers
+  document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll(".menu[popover]").forEach((menu) => {
+      document.querySelectorAll(`[popovertarget="${menu.id}"]`).forEach((button) => {
+        button.setAttribute("aria-haspopup", "menu");
+        button.setAttribute("aria-expanded", "false");
+        button.setAttribute("aria-controls", menu.id);
+        if (!menu.hasAttribute("aria-label") && !menu.hasAttribute("aria-labelledby")) {
+          if (!button.id) button.id = `${menu.id}-button`;
+          menu.setAttribute("aria-labelledby", button.id);
+        }
+      });
+    });
+  });
+
+  // Remember which button opened the menu (one menu can have several buttons)
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("[popovertarget]");
+    if (!button) return;
+    const menu = document.getElementById(button.getAttribute("popovertarget"));
+    if (menu && menu.classList.contains("menu")) menu._invoker = button;
+  }, true);
+
+  function position(menu) {
+    const invoker = invokerOf(menu);
+    if (!invoker) return;
+    const b = invoker.getBoundingClientRect();
+    // offsetWidth/Height ignore the entry animation's scale(0.98), so alignment is exact
+    const m = { width: menu.offsetWidth, height: menu.offsetHeight };
+    const alignEnd = (menu.dataset.placement || "").endsWith("end");
+
+    let left = alignEnd ? b.right - m.width : b.left;
+    left = Math.max(EDGE, Math.min(left, window.innerWidth - m.width - EDGE));
+
+    let top = b.bottom + GAP;
+    let flipped = false;
+    if (top + m.height > window.innerHeight - EDGE && b.top - GAP - m.height > EDGE) {
+      top = b.top - GAP - m.height;
+      flipped = true;
+    }
+    menu.style.left = `${Math.round(left)}px`;
+    menu.style.top = `${Math.round(top)}px`;
+    menu.style.setProperty("--menu-origin", `${flipped ? "bottom" : "top"} ${alignEnd ? "right" : "left"}`);
+    menu.dataset.placement = `${flipped ? "top" : "bottom"}-${alignEnd ? "end" : "start"}`;
+  }
+
+  document.addEventListener("toggle", (event) => {
+    const menu = event.target;
+    if (!(menu instanceof HTMLElement) || !menu.classList.contains("menu")) return;
+    const invoker = invokerOf(menu);
+    const open = event.newState === "open";
+    if (invoker) invoker.setAttribute("aria-expanded", String(open));
+    if (open) {
+      position(menu);
+      enabled(menu)[0]?.focus();
+    } else {
+      menu.style.removeProperty("left");
+      menu.style.removeProperty("top");
+      // Return focus to the button, unless the person already moved it somewhere useful
+      if (invoker && (!document.activeElement || document.activeElement === document.body || menu.contains(document.activeElement))) {
+        invoker.focus();
+      }
+    }
+  }, true);
+
+  // Keep it attached to its button while the page scrolls or resizes
+  const reposition = () => document.querySelectorAll(".menu:popover-open").forEach(position);
+  window.addEventListener("resize", reposition);
+  window.addEventListener("scroll", reposition, true);
+
+  // Arrow keys, Home/End and type-to-jump inside an open menu
+  document.addEventListener("keydown", (event) => {
+    const menu = event.target.closest && event.target.closest(".menu:popover-open");
+    if (!menu) return;
+    const list = enabled(menu);
+    if (!list.length) return;
+    const index = list.indexOf(document.activeElement);
+    let next = null;
+
+    switch (event.key) {
+      case "ArrowDown": next = list[(index + 1) % list.length]; break;
+      case "ArrowUp": next = list[(index - 1 + list.length) % list.length]; break;
+      case "Home": next = list[0]; break;
+      case "End": next = list[list.length - 1]; break;
+      case "Tab": menu.hidePopover(); return;
+      default:
+        if (event.key.length === 1 && /\S/.test(event.key)) {
+          const key = event.key.toLowerCase();
+          const ordered = [...list.slice(index + 1), ...list.slice(0, index + 1)];
+          next = ordered.find((i) => i.textContent.trim().toLowerCase().startsWith(key)) || null;
+        }
+    }
+    if (next) {
+      event.preventDefault();
+      next.focus();
+    }
+  });
+
+  // Disabled items do nothing: stop the click before any handler on the item sees it
+  document.addEventListener("click", (event) => {
+    const item = event.target.closest('.menu [role="menuitem"][aria-disabled="true"]');
+    if (!item) return;
+    event.preventDefault();
+    event.stopPropagation();
+  }, true);
+
+  // Choosing an item closes the menu, after the item's own action has run
+  document.addEventListener("click", (event) => {
+    const item = event.target.closest('.menu [role="menuitem"]');
+    if (!item) return;
+    const menu = item.closest(".menu");
+    setTimeout(() => { if (menu.matches(":popover-open")) menu.hidePopover(); });
+  });
+
+  // Hovering an item moves focus to it, so mouse and keyboard never disagree
+  document.addEventListener("pointermove", (event) => {
+    const item = event.target.closest && event.target.closest('.menu [role="menuitem"]');
+    if (item && document.activeElement !== item && item.getAttribute("aria-disabled") !== "true") item.focus({ preventScroll: true });
+  });
+})();

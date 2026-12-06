@@ -1,0 +1,277 @@
+/* ==========================================================================
+   Overlays: Dialog and Menu
+   Requires tokens.css.
+
+   Both use the browser's top layer (<dialog> with showModal(), and the
+   Popover API), so they sit above everything without z-index battles, trap or
+   return focus correctly, and close on Escape natively.
+
+   Enter and exit animate with @starting-style and transition-behavior:
+   allow-discrete. Browsers without them just show and hide instantly.
+   ========================================================================== */
+
+/* ---- Dialog ------------------------------------------------------------------- */
+
+.dialog {
+  --dialog-width: 480px;
+
+  width: min(var(--dialog-width), calc(100vw - 2 * var(--space-4)));
+  max-height: min(85vh, 720px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-xlarge);
+  background-color: var(--bgColor-overlay);
+  color: var(--fgColor-default);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+
+  /* closed state, and the state it animates in from / out to */
+  opacity: 0;
+  transform: translateY(8px) scale(0.98);
+  transition:
+    opacity var(--duration-base) var(--easing-out),
+    transform var(--duration-slow) var(--easing-out),
+    overlay var(--duration-slow) allow-discrete,
+    display var(--duration-slow) allow-discrete;
+}
+.dialog[open] {
+  display: flex;
+  flex-direction: column;
+  opacity: 1;
+  transform: none;
+}
+@starting-style {
+  .dialog[open] { opacity: 0; transform: translateY(8px) scale(0.98); }
+}
+
+.dialog--small  { --dialog-width: 400px; }
+.dialog--medium { --dialog-width: 480px; }
+.dialog--large  { --dialog-width: 640px; }
+
+.dialog::backdrop {
+  background-color: rgb(13 10 13 / 0);
+  transition:
+    background-color var(--duration-slow) var(--easing-out),
+    overlay var(--duration-slow) allow-discrete,
+    display var(--duration-slow) allow-discrete;
+}
+.dialog[open]::backdrop {
+  background-color: rgb(13 10 13 / 0.45);
+}
+@starting-style {
+  .dialog[open]::backdrop { background-color: rgb(13 10 13 / 0); }
+}
+
+/* No page scrolling behind an open modal */
+html:has(.dialog[open]:modal) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+.dialog__header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-5) 0;
+}
+.dialog__icon {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-full);
+  background-color: var(--danger-bgColor-muted);
+  color: var(--danger-fgColor);
+}
+.dialog__icon > svg { width: 16px; height: 16px; }
+
+.dialog__titles {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 4px;
+}
+.dialog__title {
+  margin: 0;
+  font-size: var(--text-title-size);
+  line-height: var(--text-title-lineHeight);
+  font-weight: var(--text-title-weight);
+  letter-spacing: var(--text-title-tracking);
+}
+.dialog__description {
+  margin: 0;
+  color: var(--fgColor-muted);
+}
+.dialog__close {
+  margin: -4px -6px 0 0;
+}
+
+.dialog__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-4) var(--space-5) var(--space-5);
+}
+.dialog__header + .dialog__footer {
+  margin-top: var(--space-5);
+}
+
+.dialog__footer {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-5);
+  background-color: color-mix(in oklab, var(--bgColor-overlay) 60%, var(--bgColor-muted));
+  box-shadow: inset 0 1px 0 var(--borderColor-muted);
+}
+
+/* Phones: a bottom sheet instead of a centered box */
+@media (max-width: 640px) {
+  .dialog {
+    width: 100%;
+    max-width: 100%;
+    margin: auto 0 0;
+    border-radius: var(--radius-xlarge) var(--radius-xlarge) 0 0;
+    transform: translateY(24px);
+  }
+  @starting-style {
+    .dialog[open] { opacity: 0; transform: translateY(24px); }
+  }
+  .dialog__footer {
+    padding-bottom: max(var(--space-3), env(safe-area-inset-bottom));
+  }
+  .dialog__footer .btn { flex: 1; }
+}
+
+/* ---- Menu ------------------------------------------------------------------------ */
+
+.menu {
+  /* positioned by ds.js next to the button that opened it */
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  min-width: 200px;
+  max-width: min(320px, calc(100vw - 2 * var(--space-4)));
+  max-height: min(60vh, 420px);
+  overflow-y: auto;
+  padding: var(--space-1);
+  border: 0;
+  border-radius: var(--radius-large);
+  background-color: var(--bgColor-overlay);
+  color: var(--fgColor-default);
+  box-shadow: var(--shadow-md);
+
+  opacity: 0;
+  transform: translateY(-4px) scale(0.98);
+  transform-origin: var(--menu-origin, top left);
+  transition:
+    opacity var(--duration-fast) var(--easing-out),
+    transform var(--duration-base) var(--easing-out),
+    overlay var(--duration-base) allow-discrete,
+    display var(--duration-base) allow-discrete;
+}
+.menu:popover-open {
+  opacity: 1;
+  transform: none;
+}
+@starting-style {
+  .menu:popover-open { opacity: 0; transform: translateY(-4px) scale(0.98); }
+}
+.menu[data-placement^="top"] {
+  transform: translateY(4px) scale(0.98);
+}
+
+.menu__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 32px;
+  padding: 6px var(--space-2);
+  border: 0;
+  border-radius: var(--radius-medium);
+  background: transparent;
+  color: var(--fgColor-default);
+  font: inherit;
+  font-size: var(--text-body-size);
+  line-height: var(--text-body-lineHeight);
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  outline: none;
+}
+/* A tint of the text color, so hover shows up on any surface in either mode */
+.menu__item:hover,
+.menu__item:focus-visible,
+.menu__item:focus {
+  background-color: color-mix(in oklab, var(--fgColor-default) 7%, transparent);
+}
+.menu__item:active {
+  background-color: color-mix(in oklab, var(--fgColor-default) 12%, transparent);
+}
+.menu__item[aria-disabled="true"] {
+  color: var(--control-fgColor-disabled);
+  cursor: not-allowed;
+  background: transparent;
+}
+
+.menu__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  color: var(--fgColor-muted);
+}
+.menu__icon > svg { width: 100%; height: 100%; }
+
+.menu__label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.menu__hint {
+  margin-inline-start: var(--space-4);
+  font-size: var(--text-small-size);
+  color: var(--fgColor-muted);
+  font-variant-numeric: tabular-nums;
+}
+.menu__hint kbd {
+  font: inherit;
+}
+
+.menu__item--danger,
+.menu__item--danger .menu__icon {
+  color: var(--danger-fgColor);
+}
+.menu__item--danger:hover,
+.menu__item--danger:focus {
+  background-color: var(--danger-bgColor-muted);
+}
+
+.menu__divider {
+  height: 1px;
+  margin: var(--space-1) calc(-1 * var(--space-1));
+  border: 0;
+  background-color: var(--borderColor-muted);
+}
+
+.menu__heading {
+  margin: 0;
+  padding: 6px var(--space-2) 2px;
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-lineHeight);
+  font-weight: var(--text-caption-weight);
+  color: var(--fgColor-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog, .dialog::backdrop, .menu { transition: none; }
+}

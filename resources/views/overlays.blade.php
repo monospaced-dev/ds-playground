@@ -1,0 +1,132 @@
+@php
+    $appointments = [
+        ['id' => 1, 'client' => 'Maria Lopez', 'service' => 'Color', 'time' => 'Thu, Dec 10 · 2:30 PM', 'with' => 'Ana Reyes'],
+        ['id' => 2, 'client' => 'James Carter', 'service' => 'Haircut', 'time' => 'Thu, Dec 10 · 4:00 PM', 'with' => 'Leo Park'],
+        ['id' => 3, 'client' => 'Priya Shah', 'service' => 'Blowout', 'time' => 'Fri, Dec 11 · 10:15 AM', 'with' => 'Ana Reyes'],
+    ];
+    $times = ['09:00' => '9:00 AM', '10:30' => '10:30 AM', '13:00' => '1:00 PM', '14:30' => '2:30 PM', '16:00' => '4:00 PM'];
+    $rescheduleFailed = $errors->hasAny(['date', 'time']);
+@endphp
+
+<x-layout title="Overlays">
+    <h1 class="page-title">Dialog and menu</h1>
+    <p class="page-lead">Both live in the browser's top layer: native <code>&lt;dialog&gt;</code> and the Popover API. Escape closes them, focus moves in and comes back, and nothing needs a z-index.</p>
+
+    <div class="stack">
+        <section class="card card-pad">
+            <h2 class="section-title">Dialog</h2>
+            <div class="row">
+                <x-ui.button command="show-modal" commandfor="deposit-info">What's a deposit?</x-ui.button>
+                <x-ui.button command="show-modal" commandfor="reschedule">
+                    <x-slot:leading><x-icon.calendar /></x-slot:leading>
+                    Reschedule
+                </x-ui.button>
+                <x-ui.button variant="danger" command="show-modal" commandfor="cancel-appointment">Cancel appointment</x-ui.button>
+            </div>
+            <p class="muted" style="margin-bottom: 0">Try Escape, clicking outside, and Tab. The reschedule form validates on the server and reopens with its errors.</p>
+        </section>
+
+        <section class="card card-pad">
+            <h2 class="section-title">Menu</h2>
+
+            <div class="row" style="margin-bottom: var(--space-4)">
+                <x-ui.button popovertarget="sort-menu">
+                    Sort by
+                    <x-slot:trailing><x-icon.chevron-down /></x-slot:trailing>
+                </x-ui.button>
+                <span class="muted">Arrow keys move, letters jump, Escape closes.</span>
+            </div>
+
+            <ul class="appt-list" role="list">
+                @foreach ($appointments as $a)
+                    <li class="appt-row">
+                        <span class="appt-avatar" aria-hidden="true">{{ collect(explode(' ', $a['client']))->map(fn ($p) => $p[0])->join('') }}</span>
+                        <div class="appt-main">
+                            <span class="appt-client">{{ $a['client'] }}</span>
+                            <span class="muted">{{ $a['service'] }} with {{ $a['with'] }}</span>
+                        </div>
+                        <span class="appt-time muted">{{ $a['time'] }}</span>
+                        <x-ui.icon-button variant="ghost" aria-label="Actions for {{ $a['client'] }}" popovertarget="appt-{{ $a['id'] }}-menu">
+                            <x-icon.dots />
+                        </x-ui.icon-button>
+
+                        <x-ui.menu id="appt-{{ $a['id'] }}-menu" label="Actions for {{ $a['client'] }}" placement="bottom-end">
+                            <x-ui.menu-item command="show-modal" commandfor="reschedule">
+                                <x-slot:icon><x-icon.calendar /></x-slot:icon>
+                                Reschedule
+                            </x-ui.menu-item>
+                            <x-ui.menu-item onclick="toast('Reminder sent to {{ $a['client'] }}')">
+                                <x-slot:icon><x-icon.bell /></x-slot:icon>
+                                Send reminder
+                            </x-ui.menu-item>
+                            <x-ui.menu-item onclick="toast('Link copied')" hint="⌘C">
+                                <x-slot:icon><x-icon.copy /></x-slot:icon>
+                                Copy booking link
+                            </x-ui.menu-item>
+                            <x-ui.menu-item disabled>
+                                <x-slot:icon><x-icon.user /></x-slot:icon>
+                                Change stylist
+                            </x-ui.menu-item>
+                            <x-ui.menu-divider />
+                            <x-ui.menu-item danger command="show-modal" commandfor="cancel-appointment">
+                                <x-slot:icon><x-icon.trash /></x-slot:icon>
+                                Cancel appointment
+                            </x-ui.menu-item>
+                        </x-ui.menu>
+                    </li>
+                @endforeach
+            </ul>
+        </section>
+    </div>
+
+    <x-ui.menu id="sort-menu" label="Sort appointments">
+        <x-ui.menu-heading>Sort by</x-ui.menu-heading>
+        <x-ui.menu-item onclick="toast({ message: 'Sorted by time', variant: 'info' })" hint="T">Time</x-ui.menu-item>
+        <x-ui.menu-item onclick="toast({ message: 'Sorted by client', variant: 'info' })" hint="C">Client</x-ui.menu-item>
+        <x-ui.menu-item onclick="toast({ message: 'Sorted by stylist', variant: 'info' })" hint="S">Stylist</x-ui.menu-item>
+        <x-ui.menu-divider />
+        <x-ui.menu-item href="{{ route('overlays') }}">Reset</x-ui.menu-item>
+    </x-ui.menu>
+
+    {{-- Dialogs live at the end of the page; any button can open them with commandfor --}}
+
+    <x-ui.dialog id="deposit-info" title="What's a deposit?" size="small">
+        <p style="margin: 0">A $20 deposit holds your spot. It comes off the final price, and you get it back if you cancel more than 24 hours ahead.</p>
+        <x-slot:footer>
+            <x-ui.button variant="primary" command="close" commandfor="deposit-info" autofocus>Got it</x-ui.button>
+        </x-slot:footer>
+    </x-ui.dialog>
+
+    <x-ui.dialog id="cancel-appointment" tone="danger" size="small"
+        title="Cancel this appointment?"
+        description="Maria will get a cancellation email and the time goes back on the calendar. The $20 deposit is refunded.">
+        <x-slot:footer>
+            <x-ui.button command="close" commandfor="cancel-appointment" autofocus>Keep appointment</x-ui.button>
+            <form method="POST" action="{{ route('overlays.cancel') }}">
+                @csrf
+                <x-ui.button variant="danger" type="submit">Cancel appointment</x-ui.button>
+            </form>
+        </x-slot:footer>
+    </x-ui.dialog>
+
+    <x-ui.dialog id="reschedule" title="Reschedule" description="Color with Ana Reyes, 2 hours." :open="$rescheduleFailed">
+        <form id="reschedule-form" method="POST" action="{{ route('overlays.reschedule') }}" class="form" data-loading-on-submit novalidate>
+            @csrf
+            <div class="form-row">
+                <x-ui.form-control label="Date" name="date">
+                    <x-ui.text-input type="date" :value="now()->addDays(2)->toDateString()" :min="now()->toDateString()" />
+                </x-ui.form-control>
+                <x-ui.form-control label="Time" name="time">
+                    <x-ui.select :options="$times" placeholder="Pick a time" />
+                </x-ui.form-control>
+            </div>
+            <x-ui.form-control label="Note to client" name="note" optional hint="Sent with the new time.">
+                <x-ui.textarea rows="2" maxlength="300" />
+            </x-ui.form-control>
+        </form>
+        <x-slot:footer>
+            <x-ui.button command="close" commandfor="reschedule">Cancel</x-ui.button>
+            <x-ui.button variant="primary" type="submit" form="reschedule-form">Save new time</x-ui.button>
+        </x-slot:footer>
+    </x-ui.dialog>
+</x-layout>

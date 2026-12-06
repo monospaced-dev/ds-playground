@@ -1,0 +1,1 @@
+<svg {{ $attributes }} viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M4.25 6.5a3.75 3.75 0 0 1 7.5 0c0 3.25 1.5 4.5 1.5 4.5H2.75s1.5-1.25 1.5-4.5"/><path d="M6.75 13.25a1.4 1.4 0 0 0 2.5 0"/></svg>
