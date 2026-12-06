@@ -4,18 +4,10 @@
     // The playground's "today", so the page looks the same whenever you open it
     $today = '2026-12-12';
 
-    // Availability for the booking calendar: a dot per day, read out to screen readers
-    $availability = [
-        '2026-12-14' => ['tone' => 'success', 'label' => '6 openings'],
-        '2026-12-15' => ['tone' => 'success', 'label' => '5 openings'],
-        '2026-12-16' => ['tone' => 'attention', 'label' => '1 opening left'],
-        '2026-12-17' => ['tone' => 'success', 'label' => '4 openings'],
-        '2026-12-18' => ['tone' => 'attention', 'label' => '2 openings left'],
-        '2026-12-21' => ['tone' => 'success', 'label' => '7 openings'],
-        '2026-12-22' => ['tone' => 'success', 'label' => '6 openings'],
-        '2026-12-23' => ['tone' => 'attention', 'label' => '1 opening left'],
-    ];
-    $fullyBooked = ['2026-12-19', '2026-12-24', '2026-12-25'];
+    // Availability for the booking calendar: a dot per day, read out to screen readers.
+    // The same numbers decide how many times each day loads (App\Support\DemoSlots).
+    $availability = \App\Support\DemoSlots::marks();
+    $fullyBooked = \App\Support\DemoSlots::FULLY_BOOKED;
 
     $stylists = [
         'ana' => ['label' => 'Ana Reyes', 'meta' => '5 booked', 'avatar' => 'Ana Reyes'],
@@ -55,20 +47,39 @@
         <section class="card card-pad" aria-labelledby="book-title">
             <h2 class="section-title" id="book-title">Booking: pick a day, then a time</h2>
             <div class="cal-booking">
-                <x-ui.calendar name="booking_date" :today="$today" :min="$today" max="2027-02-28"
+                <x-ui.calendar name="booking_date" :value="$today" :today="$today" :min="$today" max="2027-02-28"
                     :disabled-weekdays="[0]" :disabled="$fullyBooked" :marks="$availability"
                     label="Choose an appointment date" data-booking-calendar />
                 <div class="cal-booking__times">
-                    <p class="cal-booking__day" data-booking-day>Choose a day to see open times.</p>
-                    <div class="cal-booking__slots" role="group" aria-label="Open times" data-booking-slots hidden>
-                        @foreach (['9:00 AM', '9:30 AM', '10:45 AM', '1:00 PM', '2:30 PM', '4:15 PM'] as $time)
-                            <x-ui.button size="small" class="cal-slot" aria-pressed="false" data-slot>{{ $time }}</x-ui.button>
-                        @endforeach
+                    <p class="cal-booking__day" data-booking-day>Saturday, December 12</p>
+                    <div data-booking-slots>
+                        @include('partials.time-slots', ['date' => $today])
                     </div>
                     <div class="cal-legend" aria-hidden="true">
                         <span class="calendar__mark calendar__mark--success cal-legend__dot"></span><span>Open</span>
                         <span class="calendar__mark calendar__mark--attention cal-legend__dot"></span><span>Almost full</span>
                         <span class="cal-legend__struck">19</span><span>Fully booked or closed</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card card-pad" aria-labelledby="slots-title">
+            <h2 class="section-title" id="slots-title">Time slots</h2>
+            <div class="cal-slots-demo">
+                <x-ui.time-slots label="Chosen, with nearly-full and booked times" name="demo_time" value="11:30" :duration="45"
+                    from="09:00" to="18:00" every="30" :booked="['09:00', '10:00', '10:30', '13:00', '13:30', '15:00']" :limited="['11:00' => 1, '16:30' => 2]"
+                    hint="Booked times stay in place, struck through, so the day still reads in order." />
+                <div class="stack" style="gap: var(--space-6)">
+                    <x-ui.time-slots label="Short list, booked times left out" name="demo_short" :group="false" hide-booked
+                        :slots="['12:00', '12:45', '14:30', '16:00']" :booked="['12:45']" />
+                    <x-ui.time-slots label="With an error" name="demo_error" error="Pick a time to book." :group="false" :slots="['09:30', '10:15', '11:00']" />
+                    <div>
+                        <x-ui.time-slots label="Nothing open" name="demo_none" :slots="['09:00', '09:30']" :booked="['09:00', '09:30']" />
+                    </div>
+                    <div>
+                        <p class="tb-demo-label">Fails to load</p>
+                        <div data-broken-slots><x-ui.button size="small" onclick="dsTimeSlots.load(this.parentElement, '/calendar/slots?date=nope')">Load times</x-ui.button></div>
                     </div>
                 </div>
             </div>
@@ -148,9 +159,7 @@
             const fmt = (s, o) => new Intl.DateTimeFormat(undefined, o).format(new Date(s + "T12:00"));
             if (el.matches("[data-booking-calendar]")) {
                 document.querySelector("[data-booking-day]").textContent = fmt(event.detail.date, { weekday: "long", month: "long", day: "numeric" });
-                const slots = document.querySelector("[data-booking-slots]");
-                slots.hidden = false;
-                slots.querySelectorAll("[data-slot]").forEach((b) => b.setAttribute("aria-pressed", "false"));
+                dsTimeSlots.load(document.querySelector("[data-booking-slots]"), "{{ route('calendar.slots') }}?date=" + event.detail.date);
             }
             if (el.matches("[data-range-calendar]")) {
                 const { start, end } = event.detail;
@@ -163,11 +172,10 @@
                 document.querySelector("[data-multi-output]").textContent = n ? `${n} day${n === 1 ? "" : "s"} chosen.` : "No days chosen.";
             }
         });
-        document.addEventListener("click", (event) => {
-            const slot = event.target.closest("[data-slot]");
-            if (!slot) return;
-            slot.parentElement.querySelectorAll("[data-slot]").forEach((b) => b.setAttribute("aria-pressed", String(b === slot)));
-            toast(`Held ${slot.textContent.trim()} on ${document.querySelector("[data-booking-day]").textContent}`);
+        document.addEventListener("change", (event) => {
+            if (!event.target.matches("[data-booking-slots] .time-slot__input")) return;
+            const label = event.target.closest(".time-slot").querySelector(".time-slot__time").textContent;
+            toast(`Held ${label} on ${document.querySelector("[data-booking-day]").textContent}`);
         });
         document.addEventListener("schedule:slot", (event) => {
             const who = event.target.closest(".schedule").querySelector(`.schedule__slot[data-column="${event.detail.column}"]`).getAttribute("aria-label").replace(/^Book (.*) at .*$/, "$1");

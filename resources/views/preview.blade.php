@@ -135,11 +135,8 @@
             <x-ui.form-control label="Service" name="pv_service">
                 <x-ui.combobox :options="\App\Support\DemoServices::options()" placeholder="Search services" />
             </x-ui.form-control>
-            <x-ui.choice-group label="Time" name="pv_time" layout="inline" selected="12:00">
-                <x-ui.radio value="12:00" label="12:00" />
-                <x-ui.radio value="14:30" label="2:30" />
-                <x-ui.radio value="16:00" label="4:00" />
-            </x-ui.choice-group>
+            <x-ui.time-slots label="Time" name="pv_time" value="12:00" :group="false" :duration="45"
+                :slots="['12:00', ['time' => '14:30', 'left' => 1], '16:00']" />
             <x-ui.toggle name="pv_remind" label="Text a reminder" checked />
             <x-ui.button variant="primary" block onclick="toast('Booked for 12:00 PM')">Book</x-ui.button>
         </div>

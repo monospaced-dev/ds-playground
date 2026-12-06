@@ -262,6 +262,15 @@ Route::post('/tabs', function (Request $request) {
 
 Route::view('/calendar', 'calendar')->name('calendar');
 
+// One day's open times, for the booking calendar. A short pause so the placeholders show.
+Route::get('/calendar/slots', function (Request $request) {
+    $date = (string) $request->query('date');
+    abort_unless(preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) && strtotime($date), 404);
+    usleep(350_000);
+
+    return view('partials.time-slots', ['date' => $date]);
+})->name('calendar.slots');
+
 Route::post('/calendar', function (Request $request) {
     $data = $request->validate([
         'date' => ['required', 'date', 'after_or_equal:2026-12-12', function ($attribute, $value, $fail) {
