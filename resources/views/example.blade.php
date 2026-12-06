@@ -42,9 +42,25 @@
                     </x-ui.form-control>
                 </div>
 
+                <x-ui.choice-group label="Stylist" name="stylist" layout="cards">
+                    <x-ui.radio card value="Ana" label="Ana Reyes" hint="Color specialist" aside="From $65" />
+                    <x-ui.radio card value="Leo" label="Leo Park" hint="Cuts and fades" aside="From $40" />
+                    <x-ui.radio card value="First available" label="First available" hint="Soonest opening" />
+                </x-ui.choice-group>
+
+                <x-ui.choice-group label="Add-ons" name="addons" optional layout="inline">
+                    <x-ui.checkbox value="Deep conditioning" label="Deep conditioning" />
+                    <x-ui.checkbox value="Gloss" label="Gloss" />
+                    <x-ui.checkbox value="Blowout finish" label="Blowout finish" />
+                </x-ui.choice-group>
+
                 <x-ui.form-control label="Notes" name="notes" hint="Anything the stylist should know." optional>
                     <x-ui.textarea rows="3" maxlength="500" />
                 </x-ui.form-control>
+
+                <x-ui.toggle name="reminders" label="Text me a reminder the day before" checked />
+
+                <x-ui.checkbox name="policy" label="I agree to the 24-hour cancellation policy" />
 
                 <div class="form-footer">
                     <x-ui.button href="{{ route('example') }}" variant="ghost">Clear</x-ui.button>

@@ -113,6 +113,8 @@ Route::get('/forms', function (Request $request) {
 
 Route::view('/gallery', 'gallery')->name('gallery');
 
+Route::view('/choices', 'choices')->name('choices');
+
 Route::view('/example', 'example')->name('example');
 
 Route::post('/example', function (Request $request) {
@@ -123,7 +125,14 @@ Route::post('/example', function (Request $request) {
         'phone' => ['nullable', 'string', 'max:30'],
         'date' => ['required', 'date', 'after_or_equal:today'],
         'notes' => ['nullable', 'string', 'max:500'],
+        'stylist' => ['required', 'in:Ana,Leo,First available'],
+        'addons' => ['nullable', 'array'],
+        'addons.*' => ['in:Deep conditioning,Gloss,Blowout finish'],
+        'reminders' => ['boolean'],
+        'policy' => ['accepted'],
     ], [
+        'stylist.required' => 'Choose a stylist, or first available.',
+        'policy.accepted' => 'Accept the cancellation policy to book.',
         'service.required' => 'Choose a service.',
         'email.required' => 'Enter an email so we can send the confirmation.',
         'email.email' => 'Enter an email address like name@example.com.',
@@ -133,7 +142,10 @@ Route::post('/example', function (Request $request) {
 
     usleep(1_200_000); // pretend the booking engine is doing work, so the loading state is visible
 
+    $with = $data['stylist'] === 'First available' ? 'the first available stylist' : $data['stylist'];
+    $extras = empty($data['addons']) ? '' : ' with '.strtolower(implode(', ', $data['addons']));
+
     return redirect()
         ->route('example')
-        ->with('status', "{$data['service']} booked for {$data['name']} on ".Carbon::parse($data['date'])->format('D, M j').'.');
+        ->with('status', "{$data['service']}{$extras} booked for {$data['name']} with {$with} on ".Carbon::parse($data['date'])->format('D, M j').'.');
 })->name('example.store');

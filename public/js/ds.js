@@ -88,3 +88,8 @@ document.addEventListener("mousedown", (event) => {
     try { field.showPicker(); } catch (_) {}
   }
 });
+
+// ---- checkboxes: "indeterminate" is a property, not an attribute ----------
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("input[data-indeterminate]").forEach((el) => (el.indeterminate = true));
+});

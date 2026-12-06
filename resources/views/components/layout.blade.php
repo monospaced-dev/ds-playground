@@ -18,6 +18,7 @@
     <link rel="stylesheet" href="/css/tokens.css">
     <link rel="stylesheet" href="/css/button.css">
     <link rel="stylesheet" href="/css/form.css">
+    <link rel="stylesheet" href="/css/choice.css">
     <link rel="stylesheet" href="/css/playground.css">
     <script src="/js/ds.js" defer></script>
 </head>
@@ -31,6 +32,7 @@
         <nav class="nav" aria-label="Main">
             <a href="{{ route('playground') }}" @if (request()->routeIs('playground')) aria-current="page" @endif>Buttons</a>
             <a href="{{ route('forms') }}" @if (request()->routeIs('forms')) aria-current="page" @endif>Forms</a>
+            <a href="{{ route('choices') }}" @if (request()->routeIs('choices')) aria-current="page" @endif>Choices</a>
             <a href="{{ route('gallery') }}" @if (request()->routeIs('gallery')) aria-current="page" @endif>Gallery</a>
             <a href="{{ route('example') }}" @if (request()->routeIs('example')) aria-current="page" @endif>Example</a>
         </nav>

@@ -35,8 +35,8 @@
     $id = $attributes->get('id', $id ?? null);
     $required = $attributes->has('required') ? (bool) $attributes->get('required') : ($required ?? false);
     $disabled = $attributes->has('disabled') ? (bool) $attributes->get('disabled') : ($disabled ?? false);
-    $hint ??= null;
-    $error ??= null;
+    $hint = $attributes->get('hint', $hint ?? null);
+    $error = $attributes->get('error', $error ?? null);
 
     $field = \App\Support\FormField::resolve($name, $id, $hint, $error, $errors ?? null);
 
@@ -66,7 +66,7 @@
         @if ($field['invalid']) aria-invalid="true" @endif
         @if ($required) required @endif
         @if ($disabled) disabled @endif
-        {{ $attributes->except(['class', 'style', 'name', 'id', 'value', 'required', 'disabled']) }}
+        {{ $attributes->except(['class', 'style', 'hint', 'error', 'name', 'id', 'value', 'required', 'disabled']) }}
     >
 
     @isset($trailing)
