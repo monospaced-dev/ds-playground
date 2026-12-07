@@ -57,7 +57,7 @@ class SmallComponentsTest extends TestCase
         $this->assertStringContainsString('<span class="sr-only">, done</span>', $html);
         $this->assertStringContainsString('<span class="stepper__description">Color</span>', $html);
         $this->assertMatchesRegularExpression('/<li class="stepper__step is-current"> <span class="stepper__target"\s+aria-current="step"/', $html);
-        $this->assertMatchesRegularExpression('/is-upcoming.*?<span class="stepper__marker" aria-hidden="true">\s*4\s*<\/span>/', $html);
+        $this->assertMatchesRegularExpression('/is-upcoming.*?<span class="stepper__marker" aria-hidden="true"><span>4<\/span><\/span>/', $html);
     }
 
     public function test_pagination_shows_a_window_of_pages_and_a_summary(): void
