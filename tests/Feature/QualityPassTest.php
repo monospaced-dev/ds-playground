@@ -80,4 +80,24 @@ class QualityPassTest extends TestCase
         $tabs = Blade::render('<x-ui.tabs label="Year" :selected="$v" :tabs="[2025 => \'2025\', 2026 => \'2026\']"><x-slot:2025>a</x-slot:2025><x-slot:2026>b</x-slot:2026></x-ui.tabs>', ['v' => 2026]);
         $this->assertMatchesRegularExpression('/tab-2026"[^>]*aria-selected="true"/', $tabs);
     }
+
+    public function test_choice_labels_are_escaped_once(): void
+    {
+        $html = Blade::render(<<<'BLADE'
+            <x-ui.choice-group label="Service" name="service" :selected="2">
+                <x-ui.radio :value="1" label="Women's Blowout" hint="Smooth & glossy" />
+                <x-ui.radio :value="2" label="Kids" wire:click="pick(2)" />
+            </x-ui.choice-group>
+            <x-ui.checkbox name="terms" label="Terms & conditions" :checked="true" />
+            <x-ui.toggle name="reminders" label="Text me" :checked="false" />
+        BLADE);
+        $this->assertStringContainsString('Women&#039;s Blowout', $html);
+        $this->assertStringNotContainsString('&amp;#039;', $html);
+        $this->assertStringContainsString('Smooth &amp; glossy', $html);
+        $this->assertStringNotContainsString('&amp;amp;', $html);
+        $this->assertMatchesRegularExpression('/value="2"[^>]*checked/', $html);
+        $this->assertStringContainsString('wire:click="pick(2)"', $html);
+        $this->assertMatchesRegularExpression('/name="terms"[^>]*checked/', $html);
+        $this->assertDoesNotMatchRegularExpression('/name="reminders"[^>]*checked/', $html);
+    }
 }
