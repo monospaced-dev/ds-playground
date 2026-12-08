@@ -13,6 +13,24 @@ class QualityPassTest extends TestCase
         return preg_replace('/\s+/', ' ', $html);
     }
 
+    public function test_choice_text_is_escaped_once(): void
+    {
+        $name = "Women's Blowout · Short";
+        $html = Blade::render(
+            '<x-ui.radio card name="s" value="Rock & Roll\'s" :label="$n" :hint="$n" :aside="$n" />'
+            .'<x-ui.checkbox name="c" :label="$n" :hint="$n" />'
+            .'<x-ui.toggle name="t" :label="$n" />'
+            .'<x-ui.choice-group label="G" name="g" selected="a"><x-ui.radio value="a" :label="$n" /></x-ui.choice-group>',
+            ['n' => $name],
+        );
+
+        $this->assertStringNotContainsString('&amp;#039;', $html);
+        $this->assertStringNotContainsString('&amp;amp;', $html);
+        $this->assertSame(7, substr_count($html, 'Women&#039;s Blowout'));
+        $this->assertStringContainsString('value="Rock &amp; Roll&#039;s"', $html);
+        $this->assertMatchesRegularExpression('/name="g"[^>]*value="a"[^>]*checked|value="a"[^>]*checked/', $html);
+    }
+
     public function test_board_columns_take_their_heading_from_the_board_only(): void
     {
         $default = Blade::render('<x-ui.kanban label="Day"><x-ui.kanban-column key="a" title="Waiting" /></x-ui.kanban>');
