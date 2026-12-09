@@ -111,6 +111,10 @@
                     <x-ui.date-picker time :today="$today" :min="$today" :disabled-weekdays="[0]" min-time="09:00" max-time="17:00"
                         :disabled-times="['11:00', '14:30']" />
                 </x-ui.form-control>
+                <x-ui.form-control label="Block off" name="block" optional hint="A day, and from when to when.">
+                    <x-ui.date-picker time-range :today="$today" :min="$today" step="15"
+                        :value="['start' => '2026-12-15T10:30', 'end' => '2026-12-15T12:30']" />
+                </x-ui.form-control>
                 <x-ui.form-control label="Vacation" name="vacation" optional>
                     <x-ui.date-picker mode="range" :today="$today" placeholder="Start – end" />
                 </x-ui.form-control>

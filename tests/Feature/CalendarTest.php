@@ -112,6 +112,26 @@ class CalendarTest extends TestCase
         $this->assertStringContainsString('Choose a date', Blade::render('<x-ui.date-picker name="e" />'));
     }
 
+    public function test_the_date_picker_can_take_a_start_and_end_time(): void
+    {
+        $html = $this->flatten(Blade::render('<x-ui.form-control label="Block" name="block"><x-ui.date-picker time-range step="15" :value="[\'start\' => \'2026-12-15T10:30\', \'end\' => \'2026-12-15T12:30\']" /></x-ui.form-control>'));
+
+        $this->assertStringContainsString('<span class="date-picker__value">Tue, Dec 15, 2026 · 10:30 AM – 12:30 PM</span>', $html);
+        $this->assertStringContainsString('<input type="hidden" name="block[start]" value="2026-12-15T10:30" data-date-picker-start>', $html);
+        $this->assertStringContainsString('<input type="hidden" name="block[end]" value="2026-12-15T12:30" data-date-picker-end>', $html);
+        $this->assertSame(1, substr_count($html, 'name="block[start]"'));
+        $this->assertStringNotContainsString('name="block" value', $html);   // the calendar inside posts nothing
+        // Two labelled time fields under the calendar, a step of 15 minutes
+        $this->assertMatchesRegularExpression('/<label class="form-control__label" for="block-start">Start time<\/label>.*?<input type="time" class="text-input__field date-picker__time-input" id="block-start" data-which="start"\s+value="10:30" step="900" min="07:00" max="21:00"/s', $html);
+        $this->assertMatchesRegularExpression('/for="block-end">End time<\/label>.*?id="block-end" data-which="end"\s+value="12:30"/s', $html);
+        $this->assertStringNotContainsString('date-picker__times', $html);
+
+        $empty = $this->flatten(Blade::render('<x-ui.date-picker name="b" time-range start-label="From" end-label="To" />'));
+        $this->assertStringContainsString('is-placeholder">Choose a date and times</span>', $empty);
+        $this->assertStringContainsString('>From</label>', $empty);
+        $this->assertStringContainsString('name="b[start]" value=""', $empty);
+    }
+
     public function test_a_failed_submit_keeps_the_dates_and_shows_the_error(): void
     {
         $this->from('/calendar')->post('/calendar', ['date' => '2026-12-13', 'vacation' => ['start' => '2026-12-20', 'end' => '2026-12-18']])
