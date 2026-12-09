@@ -107,6 +107,10 @@
                 <x-ui.form-control label="Appointment date" name="date" hint="Closed Sundays.">
                     <x-ui.date-picker :today="$today" :min="$today" :disabled-weekdays="[0]" :disabled-dates="$fullyBooked" :marks="$availability" />
                 </x-ui.form-control>
+                <x-ui.form-control label="Consultation" name="consultation" optional hint="A day and a time. 11:00 and 2:30 are taken.">
+                    <x-ui.date-picker time :today="$today" :min="$today" :disabled-weekdays="[0]" min-time="09:00" max-time="17:00"
+                        :disabled-times="['11:00', '14:30']" />
+                </x-ui.form-control>
                 <x-ui.form-control label="Vacation" name="vacation" optional>
                     <x-ui.date-picker mode="range" :today="$today" placeholder="Start – end" />
                 </x-ui.form-control>

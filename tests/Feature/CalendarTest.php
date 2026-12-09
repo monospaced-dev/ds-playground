@@ -83,6 +83,35 @@ class CalendarTest extends TestCase
         $this->assertStringContainsString('class="date-picker__value is-placeholder">Start – end</span>', $empty);
     }
 
+    public function test_the_date_picker_can_pick_a_time_too(): void
+    {
+        $html = $this->flatten(Blade::render('<x-ui.form-control label="When" name="when"><x-ui.date-picker time value="2026-12-14T09:30" min-time="09:00" max-time="11:00" :disabled-times="[\'10:00\']" /></x-ui.form-control>'));
+
+        $this->assertStringContainsString('<span class="date-picker__value">Mon, Dec 14, 2026 · 9:30 AM</span>', $html);
+        // One field posts the day and time together; the calendar inside posts nothing of its own
+        $this->assertStringContainsString('<input type="hidden" name="when" value="2026-12-14T09:30" data-date-picker-value>', $html);
+        $this->assertSame(1, substr_count($html, 'name="when"'));
+        $this->assertStringContainsString('data-date="2026-12-14" data-picked="09:30"', $html);
+        // Times every 30 minutes from 9 to 11, the picked one selected, a taken one disabled
+        preg_match_all('/data-time="(\d\d:\d\d)"/', $html, $m);
+        $this->assertSame(['09:00', '09:30', '10:00', '10:30', '11:00'], $m[1]);
+        $this->assertMatchesRegularExpression('/data-time="09:30"\s+aria-selected="true"/', $html);
+        $this->assertMatchesRegularExpression('/data-time="10:00"\s+aria-selected="false" tabindex="-1"\s+disabled aria-disabled="true"\s*>10:00 AM</', $html);
+        $this->assertStringContainsString('role="listbox" aria-label="Time"', $html);
+
+        // 24-hour times, a list of its own, nothing chosen yet
+        $own = $this->flatten(Blade::render('<x-ui.date-picker name="t" time time-format="24" :times="[\'08:15\', \'13:45\']" />'));
+        $this->assertStringContainsString('class="date-picker__value is-placeholder">Choose a date and time</span>', $own);
+        $this->assertStringContainsString('>08:15</button>', $own);
+        $this->assertStringContainsString('>13:45</button>', $own);
+        $this->assertStringContainsString('name="t" value=""', $own);
+
+        // Without time, nothing changes
+        $plain = Blade::render('<x-ui.date-picker name="d" value="2026-12-14" />');
+        $this->assertStringNotContainsString('date-picker__times', $plain);
+        $this->assertStringContainsString('Choose a date', Blade::render('<x-ui.date-picker name="e" />'));
+    }
+
     public function test_a_failed_submit_keeps_the_dates_and_shows_the_error(): void
     {
         $this->from('/calendar')->post('/calendar', ['date' => '2026-12-13', 'vacation' => ['start' => '2026-12-20', 'end' => '2026-12-18']])
