@@ -66,7 +66,7 @@
                     </form>
                 @endforeach
             </div>
-            <pre class="code" style="border-radius: var(--radius-large); margin-top: var(--space-4); border: 0">return back()->with('toast', 'Settings saved');
+            <pre class="code" data-scroll-region data-scroll-label="Flash a toast from a redirect" style="border-radius: var(--radius-large); margin-top: var(--space-4); border: 0">return back()->with('toast', 'Settings saved');
 
 return back()->with('toast', [
     'message' => 'Booking cancelled',
