@@ -56,5 +56,23 @@ return [
             'drawer' => ['title' => 'Drawer', 'description' => 'A side panel for details and actions, over the page.', 'component' => 'drawer', 'keywords' => 'sheet side panel slide over details'],
             'tooltip' => ['title' => 'Tooltip', 'description' => 'A short label on hover and keyboard focus.', 'keywords' => 'hint title hover label'],
         ],
+        'Feedback' => [
+            'banner' => ['title' => 'Banner', 'description' => 'A message that belongs to the page, until it\'s dealt with.', 'component' => 'banner', 'keywords' => 'alert notice message warning error'],
+            'toast' => ['title' => 'Toast', 'description' => 'A short confirmation that something just happened.', 'component' => 'toaster', 'keywords' => 'notification snackbar flash message undo'],
+            'empty-state' => ['title' => 'Empty state', 'description' => 'What shows where content would be, and the way forward.', 'component' => 'empty-state', 'keywords' => 'blank no results zero nothing'],
+            'loading' => ['title' => 'Loading', 'description' => 'Skeletons and spinners for content on its way.', 'component' => 'loading', 'keywords' => 'skeleton spinner placeholder progress'],
+        ],
+        'Data display' => [
+            'table' => ['title' => 'Table', 'description' => 'Rows and columns, with sorting and selection.', 'component' => 'table', 'keywords' => 'grid rows columns sort select bulk'],
+            'card' => ['title' => 'Card', 'description' => 'A raised surface that groups one thing.', 'component' => 'card', 'keywords' => 'panel box tile container'],
+            'badge' => ['title' => 'Badge', 'description' => 'A short label: New, Paid, 3.', 'component' => 'badge', 'keywords' => 'tag label chip pill count'],
+            'avatar' => ['title' => 'Avatar', 'description' => 'A person or a business: a photo, or initials on a tint.', 'component' => 'avatar', 'keywords' => 'profile picture initials user stack'],
+            'description-list' => ['title' => 'Description list', 'description' => 'Labels and values about one thing.', 'component' => 'description-list', 'keywords' => 'details key value properties copy'],
+            'timeline' => ['title' => 'Timeline', 'description' => 'What happened, in order.', 'component' => 'timeline', 'keywords' => 'history activity log audit feed'],
+        ],
+        'Scheduling' => [
+            'schedule' => ['title' => 'Schedule', 'description' => 'A time grid for a day or a week, across stylists, rooms or days.', 'component' => 'schedule', 'keywords' => 'calendar day week appointments grid booking'],
+            'kanban' => ['title' => 'Kanban', 'description' => 'Columns of cards that move between stages.', 'component' => 'kanban', 'keywords' => 'board drag drop columns stages'],
+        ],
     ],
 ];
