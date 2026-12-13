@@ -48,6 +48,7 @@
             <a href="{{ route('data') }}" @if (request()->routeIs('data')) aria-current="page" @endif>Data</a>
             <a href="{{ route('calendar') }}" @if (request()->routeIs('calendar')) aria-current="page" @endif>Calendar</a>
             <a href="{{ route('board') }}" @if (request()->routeIs('board')) aria-current="page" @endif>Board</a>
+            <a href="{{ route('sidebar') }}">Sidebar</a>
             <a href="{{ route('gallery') }}" @if (request()->routeIs('gallery')) aria-current="page" @endif>Gallery</a>
             <a href="{{ route('example') }}" @if (request()->routeIs('example')) aria-current="page" @endif>Example</a>
         </nav>
@@ -86,6 +87,7 @@
                 ['group' => 'Pages', 'label' => 'Data', 'description' => 'Tables, badges, avatars', 'href' => route('data'), 'icon' => 'list'],
                 ['group' => 'Pages', 'label' => 'Calendar', 'description' => 'Booking, schedules, time slots', 'href' => route('calendar'), 'icon' => 'calendar'],
                 ['group' => 'Pages', 'label' => 'Board', 'description' => 'Kanban and activity', 'href' => route('board'), 'icon' => 'columns'],
+                ['group' => 'Pages', 'label' => 'Sidebar', 'description' => 'App shell with a collapsible sidebar', 'href' => route('sidebar'), 'icon' => 'sidebar'],
                 ['group' => 'Pages', 'label' => 'Gallery', 'description' => 'Every button', 'href' => route('gallery'), 'icon' => 'plus'],
                 ['group' => 'Pages', 'label' => 'Example', 'description' => 'A whole booking form', 'href' => route('example'), 'icon' => 'file'],
                 ['group' => 'Actions', 'label' => 'New appointment', 'href' => route('example'), 'icon' => 'plus', 'keywords' => 'book booking create'],

@@ -296,6 +296,8 @@ Route::post('/tabs', function (Request $request) {
 
 Route::view('/board', 'board')->name('board');
 
+Route::view('/sidebar', 'sidebar')->name('sidebar');
+
 // A card moved on the board. Nothing is stored (the playground has no database): this checks
 // the move and answers with the card's new status badge and a line for the activity timeline.
 Route::post('/board/move', function (Request $request) {
