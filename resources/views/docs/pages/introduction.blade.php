@@ -1,7 +1,7 @@
 <x-docs.layout :page="$page">
     <p>Monospaced is a design system for Laravel apps, built as Blade components. It borrows how GitHub's Primer is organized (tokens, then components, then docs) and has its own look: quiet surfaces, one strong color, and type that does most of the work.</p>
 
-    <x-docs.example name="intro.hello" title="A first form" />
+    <x-docs.example file="intro.hello" heading="A first form" />
 
     <h2>What you get</h2>
     <ul>

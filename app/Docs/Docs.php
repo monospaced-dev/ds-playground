@@ -55,6 +55,21 @@ final class Docs
         return $items;
     }
 
+    private static array $labels = [];
+
+    public static function resetLabels(): void
+    {
+        self::$labels = [];
+    }
+
+    /** A region name not used yet on this page: "composer.json", then "composer.json (2)" */
+    public static function uniqueLabel(string $name): string
+    {
+        $n = self::$labels[$name] = (self::$labels[$name] ?? 0) + 1;
+
+        return $n === 1 ? $name : "$name ($n)";
+    }
+
     /** The package version, from the top of its CHANGELOG ("0.3.1") */
     public static function version(): ?string
     {

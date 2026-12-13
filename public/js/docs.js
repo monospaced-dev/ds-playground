@@ -16,6 +16,22 @@
     }
   });
 
+  // Anything with data-copy-text copies that text (icon tags)
+  document.addEventListener("click", async (event) => {
+    const el = event.target.closest("[data-copy-text]");
+    if (!el) return;
+    try {
+      await navigator.clipboard.writeText(el.dataset.copyText);
+      window.toast?.(`Copied ${el.dataset.copyText}`);
+    } catch (_) {}
+  });
+
+  // Motion page: play the duration demo
+  document.addEventListener("click", (event) => {
+    if (!event.target.closest("[data-motion-play]")) return;
+    document.querySelector("[data-motion-demo]")?.classList.toggle("is-playing");
+  });
+
   // Swatches copy their token: var(--name)
   document.addEventListener("click", async (event) => {
     const swatch = event.target.closest("[data-copy-token]");
@@ -60,7 +76,7 @@
     const list = document.querySelector("[data-docs-outline-list]");
     if (!article || !outline || !list) return;
 
-    const headings = [...article.querySelectorAll(":scope > h2, :scope > section > h2, :scope > h3, :scope > section > h3")];
+    const headings = [...article.querySelectorAll(":scope > h2, :scope > h3, :scope > section > :is(h2, h3), :scope > .docs-markdown > :is(h2, h3)")];
     const used = new Set();
     headings.forEach((h) => {
       if (!h.id) {

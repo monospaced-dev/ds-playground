@@ -56,6 +56,22 @@ class DocsTest extends TestCase
         $this->assertStringContainsString('<span class="tk-blade">{{ $slot }}</span>', $html);
     }
 
+    public function test_conventions_renders_the_packages_own_markdown(): void
+    {
+        $html = $this->get('/docs/conventions')->assertOk()->getContent();
+        $this->assertStringContainsString('borderColor-emphasis', $html);
+        $this->assertStringContainsString('https://github.com/monospaced-dev/design-system/blob/main/docs/components.md', $html);
+        $this->assertStringContainsString('data-docs-copy', $html);
+    }
+
+    public function test_the_icons_page_shows_every_icon(): void
+    {
+        $html = $this->get('/docs/icons')->assertOk()->getContent();
+        foreach (Catalog::icons() as $icon) {
+            $this->assertStringContainsString('data-copy-text="&lt;x-icon.'.$icon.' /&gt;"', $html);
+        }
+    }
+
     public function test_search_lists_every_page_and_the_theme_actions(): void
     {
         $labels = array_column(Docs::searchItems(), 'label');
@@ -67,10 +83,12 @@ class DocsTest extends TestCase
 
     public function test_previous_and_next_follow_the_sidebar_order(): void
     {
-        [$previous, $next] = Docs::around('button');
-        $this->assertSame('colors', $previous['slug']);
-        $this->assertSame('date-picker', $next['slug']);
-        $this->assertSame([null, 'colors'], [Docs::around('introduction')[0], Docs::around('introduction')[1]['slug']]);
+        $slugs = array_keys(Docs::pages());
+        [$previous, $next] = Docs::around($slugs[2]);
+        $this->assertSame($slugs[1], $previous['slug']);
+        $this->assertSame($slugs[3], $next['slug']);
+        $this->assertNull(Docs::around($slugs[0])[0]);
+        $this->assertNull(Docs::around(end($slugs))[1]);
     }
 
     public function test_the_highlighter_escapes_and_leaves_emails_alone(): void

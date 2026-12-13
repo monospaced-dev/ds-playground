@@ -1,5 +1,5 @@
 <x-docs.layout :page="$page">
-    <x-docs.example name="button.variants" title="Variants" />
+    <x-docs.example file="button.variants" heading="Variants" />
 
     <h2>Usage</h2>
     <div class="docs-dos">
@@ -26,22 +26,22 @@
 
     <h2>Sizes</h2>
     <p>Medium (32px) fits most places. Small (28px) is for toolbars and dense tables; large (40px) for the main action on a phone or a sign-in page.</p>
-    <x-docs.example name="button.sizes" title="Sizes" />
+    <x-docs.example file="button.sizes" heading="Sizes" />
 
     <h2>With icons</h2>
     <p>Put an icon in the <code>leading</code> or <code>trailing</code> slot; it's sized for you. A button with only an icon is <code>x-ui.icon-button</code>, and it needs an <code>aria-label</code>, which also shows as its tooltip.</p>
-    <x-docs.example name="button.icons" title="With icons" />
+    <x-docs.example file="button.icons" heading="With icons" />
 
     <h2>Loading, disabled and links</h2>
     <p><code>loading</code> shows a spinner, keeps the button's width and blocks a second submit. A form's submit button gets it on its own when the form is sent. With <code>href</code> the button renders as a link.</p>
-    <x-docs.example name="button.states" title="States" />
+    <x-docs.example file="button.states" heading="States" />
 
     <h2>Full width</h2>
-    <x-docs.example name="button.block" title="Full width" />
+    <x-docs.example file="button.block" heading="Full width" />
 
     <h2>In a form</h2>
     <p>Buttons default to <code>type="button"</code>, so a button in a form never submits it by surprise. Set <code>type="submit"</code> on the one that should.</p>
-    <x-docs.example name="button.form" title="In a form" />
+    <x-docs.example file="button.form" heading="In a form" />
 
     <h2>Accessibility</h2>
     <ul>

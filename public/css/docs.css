@@ -158,3 +158,47 @@ body.docs { margin: 0; background: var(--bgColor-default); }
   .docs-pager { grid-template-columns: minmax(0, 1fr); }
   .docs-pager__link--next { grid-column: 1; }
 }
+
+/* ---- foundations pages ---------------------------------------------------------------- */
+.docs-type { display: flex; flex-direction: column; margin: var(--space-4) 0 var(--space-6); border-radius: var(--radius-large); box-shadow: 0 0 0 1px var(--borderColor-default); }
+.docs-type__row { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: var(--space-4); align-items: baseline; padding: var(--space-4); }
+.docs-type__row + .docs-type__row { box-shadow: inset 0 1px 0 var(--borderColor-muted); }
+.docs-type__meta { display: flex; flex-direction: column; gap: 2px; font-size: var(--text-small-size); }
+.docs-type__meta code { color: var(--accent-fgColor); font-family: var(--fontStack-mono); font-size: var(--text-caption-size); }
+.docs-type__meta span { color: var(--fgColor-muted); font-size: var(--text-caption-size); }
+.docs-article .docs-type__sample { margin: 0; max-width: none; }
+.docs-numbers { gap: var(--space-8); font-size: var(--text-title-size); line-height: 1.6; }
+
+.docs-scale { display: flex; flex-direction: column; gap: var(--space-2); margin: var(--space-4) 0 var(--space-5); }
+.docs-scale__row { display: grid; grid-template-columns: 110px 48px minmax(0, 1fr); align-items: center; gap: var(--space-3); }
+.docs-scale__row code { font-family: var(--fontStack-mono); font-size: var(--text-small-size); }
+.docs-scale__px { color: var(--fgColor-muted); font-size: var(--text-small-size); font-variant-numeric: tabular-nums; text-align: end; }
+.docs-scale__bar { height: 16px; border-radius: var(--radius-small); background: var(--primary-bgColor); opacity: 0.85; }
+
+.docs-radius { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-4); border-radius: var(--radius-large); box-shadow: 0 0 0 1px var(--borderColor-default); }
+.docs-radius code { font-family: var(--fontStack-mono); font-size: var(--text-small-size); }
+.docs-radius__box { width: 64px; height: 48px; margin-bottom: var(--space-2); background: var(--accent-bgColor-muted); box-shadow: inset 0 0 0 1.5px var(--accent-fgColor); }
+
+.docs-shadow { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-6) var(--space-4) var(--space-4); border-radius: var(--radius-large); background: var(--bgColor-default); }
+.docs-shadow code { font-family: var(--fontStack-mono); font-size: var(--text-small-size); }
+
+.docs-motion { display: flex; flex-direction: column; gap: var(--space-3); margin: var(--space-4) 0; }
+.docs-motion__row { display: grid; grid-template-columns: 150px 200px minmax(0, 1fr); align-items: center; gap: var(--space-3); }
+.docs-motion__row code { font-family: var(--fontStack-mono); font-size: var(--text-small-size); }
+.docs-motion__track { position: relative; height: 16px; border-radius: var(--radius-full); background: var(--bgColor-muted); }
+.docs-motion__dot { position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: var(--radius-full); background: var(--primary-bgColor); transition-property: left; transition-timing-function: var(--easing-inOut); }
+.docs-motion.is-playing .docs-motion__dot { left: calc(100% - 14px); }
+@media (max-width: 768px) {
+  .docs-motion__row { grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }
+  .docs-type__row { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+}
+
+.docs-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: var(--space-2); margin: var(--space-4) 0 var(--space-6); }
+.docs-icon { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); padding: var(--space-4) var(--space-2) var(--space-3); border: 0; border-radius: var(--radius-large); background: transparent; color: var(--fgColor-default); box-shadow: 0 0 0 1px var(--borderColor-muted); font: inherit; cursor: pointer; }
+.docs-icon:hover { background: var(--bgColor-muted); }
+.docs-icon__svg { width: 20px; height: 20px; }
+.docs-icon__name { color: var(--fgColor-muted); font-size: var(--text-caption-size); }
+
+/* ---- markdown from the package ---------------------------------------------------------- */
+.docs-markdown { margin-top: var(--space-5); }
+.docs-markdown > h2:first-child { margin-top: 0; }
