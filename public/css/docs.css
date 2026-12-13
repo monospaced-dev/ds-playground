@@ -207,3 +207,27 @@ body.docs { margin: 0; background: var(--bgColor-default); }
 .docs-sidebar-demo { display: flex; width: 100%; height: 440px; }
 .docs-sidebar-demo .sidebar { position: static; translate: none; visibility: visible; width: 240px; height: 100%; box-shadow: none; border-inline-end: 1px solid var(--borderColor-muted); background-color: var(--bgColor-inset); }
 .docs-sidebar-demo .sidebar__close { display: none; }
+
+/* ---- Examples (blocks): layout only; components bring their own styles -------------------- */
+.block-page { display: flex; flex-direction: column; gap: var(--space-5); width: 100%; padding: var(--space-5); }
+.block-stack { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.block-header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-3); }
+.block-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.block-title { margin: 0; font-size: var(--text-title-size); line-height: var(--text-title-lineHeight); font-weight: var(--text-title-weight); letter-spacing: var(--text-title-tracking); }
+.block-muted { margin: 0; color: var(--fgColor-muted); font-size: var(--text-small-size); }
+.block-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); gap: var(--space-5); align-items: start; }
+.block-booking { display: flex; flex-wrap: wrap; gap: var(--space-6); align-items: flex-start; }
+.block-booking > :last-child { flex: 1; min-width: 240px; }
+.block-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr)); gap: var(--space-3); }
+.block-stat__label { margin: 0; color: var(--fgColor-muted); font-size: var(--text-small-size); }
+.block-stat__value { margin: var(--space-1) 0; font-size: var(--text-titleLarge-size); line-height: var(--text-titleLarge-lineHeight); font-weight: var(--fontWeight-semibold); font-variant-numeric: tabular-nums; }
+.block-center { display: grid; place-items: center; width: 100%; padding: var(--space-8) var(--space-4); }
+.block-signin { display: flex; flex-direction: column; gap: var(--space-5); width: min(380px, 100%); }
+.block-signin__brand { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); text-align: center; }
+.block-signin__brand .docs-brand__mark { width: 32px; height: 32px; border-radius: var(--radius-medium); }
+.block-form { display: flex; flex-direction: column; gap: var(--space-4); }
+.block-center-text { text-align: center; }
+.block-center-text a { color: var(--fgColor-link); }
+@media (max-width: 900px) {
+  .block-split { grid-template-columns: minmax(0, 1fr); }
+}

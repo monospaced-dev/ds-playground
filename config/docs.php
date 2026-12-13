@@ -74,5 +74,11 @@ return [
             'schedule' => ['title' => 'Schedule', 'description' => 'A time grid for a day or a week, across stylists, rooms or days.', 'component' => 'schedule', 'keywords' => 'calendar day week appointments grid booking'],
             'kanban' => ['title' => 'Kanban', 'description' => 'Columns of cards that move between stages.', 'component' => 'kanban', 'keywords' => 'board drag drop columns stages'],
         ],
+        'Examples' => [
+            'sign-in' => ['title' => 'Sign in', 'description' => 'A staff sign-in page: a card, two large fields and one button.', 'keywords' => 'login auth password block template'],
+            'booking' => ['title' => 'Booking flow', 'description' => 'Pick a day and a time, with progress and a running summary.', 'keywords' => 'book appointment checkout wizard block template'],
+            'staff-day' => ['title' => 'Staff schedule', 'description' => 'The day across stylists, with details in a drawer.', 'keywords' => 'calendar day view appointments block template'],
+            'dashboard' => ['title' => 'Dashboard', 'description' => 'The week in four numbers, what\'s next, and what just happened.', 'keywords' => 'overview stats home block template'],
+        ],
     ],
 ];
