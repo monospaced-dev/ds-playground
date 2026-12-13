@@ -27,6 +27,8 @@ return [
         ],
         'Actions' => [
             'button' => ['title' => 'Button', 'description' => 'An action: submit a form, save, open a dialog, or go somewhere.', 'component' => 'button', 'keywords' => 'icon button link submit loading'],
+            'menu' => ['title' => 'Menu', 'description' => 'A list of actions that pops up from a button.', 'component' => 'menu', 'keywords' => 'dropdown actions popover more kebab sort'],
+            'command-palette' => ['title' => 'Command palette', 'description' => 'Type to jump anywhere or do anything, with ⌘K.', 'component' => 'command-palette', 'keywords' => 'search cmd k spotlight quick actions'],
         ],
         'Forms' => [
             'form-control' => ['title' => 'Form control', 'description' => 'A field\'s label, hint and validation message, wired to the input inside.', 'component' => 'form-control', 'keywords' => 'field label hint error validation'],
@@ -42,6 +44,17 @@ return [
             'toggle' => ['title' => 'Toggle', 'description' => 'A switch for settings that take effect at once.', 'component' => 'toggle', 'keywords' => 'switch setting on off'],
             'file-upload' => ['title' => 'File upload', 'description' => 'Choose or drop files; send them with the form or as soon as they\'re picked.', 'component' => 'file-upload', 'keywords' => 'file drop upload attachment image'],
             'segmented-control' => ['title' => 'Segmented control', 'description' => 'Two to five options side by side: a view, a mode, a density.', 'component' => 'segmented-control', 'keywords' => 'toggle group view mode switch'],
+        ],
+        'Navigation' => [
+            'sidebar' => ['title' => 'Sidebar and app shell', 'description' => 'The main navigation of an app, and the frame that holds it.', 'component' => 'sidebar', 'keywords' => 'nav layout shell menu drawer account'],
+            'tabs' => ['title' => 'Tabs', 'description' => 'Switch between sections of one thing, or between views with their own URL.', 'component' => 'tabs', 'keywords' => 'tab panel sections views'],
+            'stepper' => ['title' => 'Stepper', 'description' => 'Where someone is in a task with a few fixed steps.', 'component' => 'stepper', 'keywords' => 'steps progress wizard'],
+            'pagination' => ['title' => 'Pagination', 'description' => 'Move through pages of a list, from a Laravel paginator.', 'component' => 'pagination', 'keywords' => 'pages paginate next previous'],
+        ],
+        'Overlays' => [
+            'dialog' => ['title' => 'Dialog', 'description' => 'A modal window for something that needs an answer first.', 'component' => 'dialog', 'keywords' => 'modal confirm popup'],
+            'drawer' => ['title' => 'Drawer', 'description' => 'A side panel for details and actions, over the page.', 'component' => 'drawer', 'keywords' => 'sheet side panel slide over details'],
+            'tooltip' => ['title' => 'Tooltip', 'description' => 'A short label on hover and keyboard focus.', 'keywords' => 'hint title hover label'],
         ],
     ],
 ];

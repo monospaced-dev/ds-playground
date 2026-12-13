@@ -202,3 +202,8 @@ body.docs { margin: 0; background: var(--bgColor-default); }
 /* ---- markdown from the package ---------------------------------------------------------- */
 .docs-markdown { margin-top: var(--space-5); }
 .docs-markdown > h2:first-child { margin-top: 0; }
+
+/* ---- sidebar demo: a real sidebar, held in the example box at every width ---------------- */
+.docs-sidebar-demo { display: flex; width: 100%; height: 440px; }
+.docs-sidebar-demo .sidebar { position: static; translate: none; visibility: visible; width: 240px; height: 100%; box-shadow: none; border-inline-end: 1px solid var(--borderColor-muted); background-color: var(--bgColor-inset); }
+.docs-sidebar-demo .sidebar__close { display: none; }
