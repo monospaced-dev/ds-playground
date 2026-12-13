@@ -442,3 +442,7 @@ Route::post('/example', function (Request $request) {
             'action' => ['label' => 'View', 'href' => route('example').'#top'],
         ]);
 })->name('example.store');
+
+// ---- Docs site ----------------------------------------------------------------------
+Route::redirect('/docs', '/docs/introduction');
+Route::get('/docs/{slug}', \App\Http\Controllers\DocsPage::class)->where('slug', '[a-z0-9-]+')->name('docs');
