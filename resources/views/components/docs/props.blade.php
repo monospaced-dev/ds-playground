@@ -1,11 +1,15 @@
 {{--
     The props table for an x-ui component, read from its Blade file (Catalog), so it matches
     what the component accepts. <x-docs.props of="button" />
+    except: prop names to leave out (checkbox, radio and toggle share x-ui.choice's props)
 --}}
-@props(['of'])
+@props(['of', 'except' => []])
 @php
     use Monospaced\DesignSystem\Catalog;
     $c = Catalog::component($of);
+    if ($c) {
+        $c['props'] = array_diff_key($c['props'], array_flip($except));
+    }
     $format = fn ($v) => $v === null ? null : str_replace("'", '"', $v);
 @endphp
 @if ($c && $c['props'])
@@ -30,7 +34,7 @@
         </tbody>
     </x-ui.table>
     @if ($c['aware'])
-        <p class="docs-note">Inside <code>x-ui.form-control</code> it takes {{ collect(array_keys($c['aware']))->map(fn ($p) => Catalog::kebab($p))->join(', ', ' and ') }} from the field, or set them here.</p>
+        <p class="docs-note">Inside <code>{{ array_key_exists('selected', $c['aware']) ? 'x-ui.choice-group' : 'x-ui.form-control' }}</code> it takes {{ collect(array_keys($c['aware']))->map(fn ($p) => Catalog::kebab($p))->join(', ', ' and ') }} from the field, or set them here.</p>
     @endif
     @if ($c['slots'])
         <p class="docs-note"><strong>Slots:</strong> {{ str_replace("\n", '; ', $c['slots']) }}</p>
