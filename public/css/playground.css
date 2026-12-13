@@ -218,3 +218,19 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 5px; border-radius: v
 .fu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: var(--space-5); align-items: start; }
 .fu-actions { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
 .btn kbd { margin-left: 4px; padding: 0 4px; border-radius: 3px; background: color-mix(in oklab, currentColor 10%, transparent); font: inherit; font-size: var(--text-caption-size); color: var(--fgColor-muted); }
+
+/* ---- Sidebar demo (/sidebar): a whole app page in x-ui.app-shell ---- */
+.shell-demo { margin: 0; }
+.shell-demo__page { display: flex; flex-direction: column; gap: var(--space-5); max-width: 60rem; padding: var(--space-6) var(--space-6) var(--space-8); }
+.shell-demo__header h1 { margin: 0; font-size: var(--text-titleLarge-size); line-height: var(--text-titleLarge-lineHeight); font-weight: var(--text-titleLarge-weight); letter-spacing: var(--text-titleLarge-tracking); }
+.shell-demo__header p { margin: var(--space-1) 0 0; color: var(--fgColor-muted); }
+.shell-demo__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: var(--space-4); }
+.shell-demo__stat { margin: 0; font-size: var(--text-title-size); font-weight: var(--text-title-weight); font-variant-numeric: tabular-nums; }
+.shell-demo__label { margin: 0; color: var(--fgColor-muted); font-size: var(--text-small-size); }
+@media (max-width: 768px) {
+  .shell-demo__page { padding: var(--space-5) var(--space-4) var(--space-7); }
+}
+/* The playground header hides the brand name on phones; in the app shell there's room */
+@media (max-width: 640px) {
+  .shell-demo .brand span:not(.brand-mark) { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+}
