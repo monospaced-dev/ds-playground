@@ -57,17 +57,36 @@
                 </x-ui.sidebar-section>
 
                 <x-slot:footer>
-                    <x-ui.sidebar-account name="Ana Reyes" description="Owner" />
-                    <div class="sidebar__label">
-                        <x-ui.segmented-control label="Color mode" name="color_mode" size="small" block :options="[
-                            'light' => ['label' => 'Light', 'icon' => 'sun', 'iconOnly' => true, 'attributes' => ['data-theme-option' => 'light']],
-                            'dark' => ['label' => 'Dark', 'icon' => 'moon', 'iconOnly' => true, 'attributes' => ['data-theme-option' => 'dark']],
-                            'system' => ['label' => 'System', 'icon' => 'monitor', 'iconOnly' => true, 'attributes' => ['data-theme-option' => 'system']],
-                        ]" />
-                    </div>
-                    <x-ui.sidebar-section>
-                        <x-ui.sidebar-item :href="route('tabs')" icon="log-out">Back to the playground</x-ui.sidebar-item>
-                    </x-ui.sidebar-section>
+                    {{-- The account menu: actions and links behind the name, not a stack of buttons --}}
+                    <x-ui.sidebar-account name="Ana Reyes" description="Owner">
+                        <x-ui.menu-item onclick="toast('Profile isn’t part of the demo')">
+                            <x-slot:icon><x-icon.user /></x-slot:icon>
+                            Profile
+                        </x-ui.menu-item>
+                        <x-ui.menu-item :href="route('example')">
+                            <x-slot:icon><x-icon.arrow-right /></x-slot:icon>
+                            Booking site
+                        </x-ui.menu-item>
+                        <x-ui.menu-divider />
+                        <x-ui.menu-heading>Theme</x-ui.menu-heading>
+                        <x-ui.menu-item :checked="false" data-theme-option="light">
+                            <x-slot:icon><x-icon.sun /></x-slot:icon>
+                            Light
+                        </x-ui.menu-item>
+                        <x-ui.menu-item :checked="false" data-theme-option="dark">
+                            <x-slot:icon><x-icon.moon /></x-slot:icon>
+                            Dark
+                        </x-ui.menu-item>
+                        <x-ui.menu-item :checked="false" data-theme-option="system">
+                            <x-slot:icon><x-icon.monitor /></x-slot:icon>
+                            System
+                        </x-ui.menu-item>
+                        <x-ui.menu-divider />
+                        <x-ui.menu-item :href="route('tabs')">
+                            <x-slot:icon><x-icon.log-out /></x-slot:icon>
+                            Back to the playground
+                        </x-ui.menu-item>
+                    </x-ui.sidebar-account>
                 </x-slot:footer>
             </x-ui.sidebar>
         </x-slot:sidebar>
