@@ -36,10 +36,6 @@
                     @endforeach
                 </x-ui.sidebar-section>
             @endforeach
-
-            <x-ui.sidebar-section title="Playground">
-                <x-ui.sidebar-item :href="route('preview')">Old demo pages</x-ui.sidebar-item>
-            </x-ui.sidebar-section>
         </x-ui.sidebar>
     </x-slot:sidebar>
 

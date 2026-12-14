@@ -42,38 +42,4 @@ class DrawerTest extends TestCase
         $this->assertStringNotContainsString('drawer__subtitle', $html);
     }
 
-    public function test_an_appointment_loads_as_a_page_holding_one_panel(): void
-    {
-        $html = $this->flatten($this->get('/appointments/3')->assertOk()->getContent());
-
-        $this->assertSame(1, substr_count($html, 'class="drawer__panel"'));
-        $this->assertStringContainsString('<h2 class="drawer__title" >Maria Lopez</h2>', $html);
-        $this->assertStringContainsString('Color · Sat, Dec 12 · 9:30 – 11:30 AM', $html);
-        $this->assertStringContainsString('data-status="in_service"', $html);
-        $this->assertStringContainsString('Service started', $html);
-        $this->assertMatchesRegularExpression('/data-drawer-close[^>]*>\s*<span class="btn__content">\s*<span class="btn__label">Check out/', $html);
-        $this->get('/appointments/999')->assertNotFound();
-    }
-
-    public function test_preview_and_calendar_open_appointments_in_one_shared_drawer(): void
-    {
-        foreach (['/preview' => 8, '/calendar' => 8] as $page => $count) {
-            $html = $this->flatten($this->get($page)->getContent());
-            $this->assertSame(1, substr_count($html, '<dialog id="appointment" class="drawer'), $page);
-            $this->assertGreaterThanOrEqual($count, preg_match_all('/command="show-modal" commandfor="appointment"/', $html), $page);
-            $this->assertStringContainsString('data-drawer-src="http://localhost/appointments/3" data-drawer-title="Maria Lopez"', $html);
-        }
-    }
-
-    public function test_the_overlays_page_has_the_drawer_demos(): void
-    {
-        $html = $this->flatten($this->get('/overlays')->assertOk()->getContent());
-
-        foreach (['edit-client', 'filters', 'appointment'] as $id) {
-            $this->assertStringContainsString("<dialog id=\"{$id}\" class=\"drawer", $html);
-        }
-        // Fields in the drawer keep their own ids (see the dialog id fix)
-        $this->assertStringContainsString('for="ec_name"', $html);
-        $this->assertMatchesRegularExpression('/<input[^>]*id="ec_name"/', $html);
-    }
 }

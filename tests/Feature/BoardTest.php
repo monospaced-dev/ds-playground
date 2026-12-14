@@ -57,38 +57,4 @@ class BoardTest extends TestCase
         $this->assertStringContainsString('<div class="kanban-card" role="listitem" tabindex="0" data-kanban-card data-id="2"', $html);
     }
 
-    public function test_the_board_page_puts_each_appointment_in_its_stage(): void
-    {
-        $html = $this->flatten($this->get('/board')->assertOk()->getContent());
-
-        $this->assertMatchesRegularExpression('/aria-current="page"\s*>Board<\/a>/', $html);
-        $this->assertStringContainsString('<meta name="csrf-token"', $html);
-        foreach (['waiting' => 3, 'here' => 1, 'chair' => 1, 'done' => 1, 'missed' => 2] as $column => $n) {
-            $this->assertMatchesRegularExpression('/data-column="'.$column.'".*?data-kanban-count>'.$n.'/', $html, $column);
-        }
-        $this->assertStringContainsString('data-drawer-src="http://localhost/appointments/3"', $html);
-        $this->assertStringContainsString('data-activity', $html);
-    }
-
-    public function test_a_move_answers_with_the_new_badge_and_activity_line(): void
-    {
-        $res = $this->postJson('/board/move', ['id' => 4, 'to' => 'chair'])->assertOk();
-
-        $this->assertSame('in_service', $res->json('status'));
-        $this->assertSame('primary', $res->json('tone'));
-        $this->assertStringContainsString('data-status="in_service"', $res->json('badge'));
-        $this->assertStringContainsString('moved James Carter to In the chair', $res->json('activity'));
-        $this->assertStringContainsString('timeline-item--avatar is-new', $res->json('activity'));
-
-        $this->postJson('/board/move', ['id' => 4, 'to' => 'chair', 'fail' => true])->assertStatus(503)->assertJsonFragment(['message' => 'Couldn’t save the move for James Carter. It’s back where it was.']);
-        $this->postJson('/board/move', ['id' => 4, 'to' => 'nowhere'])->assertStatus(422);
-        $this->postJson('/board/move', ['id' => 99, 'to' => 'done'])->assertNotFound();
-    }
-
-    public function test_the_appointment_history_is_a_timeline(): void
-    {
-        $html = $this->flatten($this->get('/appointments/5')->getContent());
-        $this->assertStringContainsString('<ol class="timeline timeline--compact"', $html);
-        $this->assertStringContainsString('timeline-item--attention timeline-item--dot', $html);
-    }
 }

@@ -21,7 +21,13 @@ class DocsTest extends TestCase
                 ->assertOk()
                 ->assertSee('<h1 class="docs-title">'.e($page['title']).'</h1>', false)
                 ->assertSee('aria-current="page"', false)
-                ->assertSee('Skip to content');
+                ->assertSee('Skip to content')
+                // what every page used to check on the old demo pages: one toaster, the ⌘K
+                // palette and its button, and the color-mode switch
+                ->assertSee('id="toaster"', false)
+                ->assertSee('class="command-palette" id="palette"', false)
+                ->assertSee('command="show-modal" commandfor="palette"', false)
+                ->assertSee('data-theme-option="dark"', false);
         }
     }
 

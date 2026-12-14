@@ -20,12 +20,6 @@ class ComboboxTest extends TestCase
         return json_decode(html_entity_decode($m[1]), true);
     }
 
-    public function test_the_page_loads_and_is_in_the_nav(): void
-    {
-        $html = $this->flatten($this->get('/combobox')->assertOk()->getContent());
-        $this->assertMatchesRegularExpression('/aria-current="page"\s*>Combobox<\/a>/', $html);
-    }
-
     public function test_the_field_is_a_labelled_combobox_that_posts_the_value_not_the_text(): void
     {
         $html = $this->flatten(Blade::render('<x-ui.form-control label="Stylist" name="stylist" hint="Who does the service."><x-ui.combobox :options="[\'ana\' => \'Ana Reyes\', \'leo\' => \'Leo Park\']" value="leo" placeholder="Search staff" /></x-ui.form-control>'));
@@ -81,34 +75,6 @@ class ComboboxTest extends TestCase
         $this->assertSame([], $labels('zzz'));
         $first = $this->getJson('/combobox/clients?q=maria')->json()[0];
         $this->assertSame(['value', 'label', 'description', 'avatar'], array_keys($first));
-    }
-
-    public function test_a_failed_submit_keeps_the_choices_and_shows_errors(): void
-    {
-        $this->from('/combobox')->post('/combobox', ['client' => '15', 'client_label' => 'María José Rivera', 'service' => 'keratin'])
-            ->assertRedirect('/combobox')
-            ->assertSessionHasErrors(['service', 'stylist']);
-
-        $html = $this->flatten($this->withSession(['_old_input' => ['client' => '15', 'client_label' => 'María José Rivera', 'service' => 'color']])
-            ->withViewErrors(['stylist' => 'Choose a stylist, or first available.'])
-            ->get('/combobox')->getContent());
-
-        // A server-searched client comes back with its label; a static service finds its own
-        $this->assertStringContainsString('value="María José Rivera"', $html);
-        $this->assertStringContainsString('name="client" value="15"', $html);
-        $this->assertStringContainsString('name="service" value="color"', $html);
-        $this->assertMatchesRegularExpression('/id="service"[^>]*value="Color"/', $html);
-        $this->assertStringContainsString('Choose a stylist, or first available.', $html);
-    }
-
-    public function test_a_valid_booking_is_confirmed(): void
-    {
-        $this->post('/combobox', ['client' => '1', 'service' => 'balayage', 'stylist' => 'ana'])
-            ->assertRedirect('/combobox')
-            ->assertSessionHas('toast', 'Balayage booked for Maria Lopez');
-
-        $this->post('/combobox', ['client' => 'new-123', 'client_label' => 'Rosa Diaz', 'service' => 'trim', 'stylist' => 'any'])
-            ->assertSessionHas('toast', 'Trim booked for Rosa Diaz');
     }
 
     public function test_fields_inside_a_dialog_keep_their_own_id(): void

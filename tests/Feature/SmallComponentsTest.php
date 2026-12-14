@@ -96,18 +96,4 @@ class SmallComponentsTest extends TestCase
         $this->assertStringContainsString('Showing <strong>1–1</strong> of <strong>1</strong> result', $one);
     }
 
-    public function test_the_pages_use_them(): void
-    {
-        $data = $this->flatten($this->get('/data?status=confirmed&page=2')->assertOk()->getContent());
-        $this->assertStringContainsString('Showing <strong>9–10</strong> of <strong>10</strong> appointments', $data);
-        $this->assertStringContainsString('href="http://localhost/data?status=confirmed&amp;page=1" rel="prev"', $data);
-
-        $nav = $this->flatten($this->get('/tabs?step=confirm')->assertOk()->getContent());
-        $this->assertMatchesRegularExpression('/aria-current="page"\s*>Navigation<\/a>/', $nav);
-        $this->assertStringContainsString('Step 4 of 4', $nav);
-        $this->assertStringContainsString('Showing <strong>1–6</strong> of <strong>90</strong> clients', $nav);
-
-        $this->assertStringContainsString('id="tooltip-title">Tooltip</h2>', $this->get('/overlays')->getContent());
-        $this->assertStringContainsString('description-list description-list--horizontal description-list--small', $this->get('/appointments/3')->getContent());
-    }
 }

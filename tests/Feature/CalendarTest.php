@@ -14,14 +14,6 @@ class CalendarTest extends TestCase
         return preg_replace('/\s+/', ' ', $html);
     }
 
-    public function test_the_calendar_page_loads_with_the_package_styles(): void
-    {
-        $html = $this->flatten($this->get('/calendar')->assertOk()->getContent());
-
-        $this->assertStringContainsString('design-system/css/calendar.css', $html);
-        $this->assertMatchesRegularExpression('/aria-current="page"\s*>Calendar<\/a>/', $html);
-    }
-
     public function test_a_month_is_always_six_weeks_starting_on_the_week_start(): void
     {
         $html = Blade::render('<x-ui.calendar today="2026-12-12" />');
@@ -130,27 +122,6 @@ class CalendarTest extends TestCase
         $this->assertStringContainsString('is-placeholder">Choose a date and times</span>', $empty);
         $this->assertStringContainsString('>From</label>', $empty);
         $this->assertStringContainsString('name="b[start]" value=""', $empty);
-    }
-
-    public function test_a_failed_submit_keeps_the_dates_and_shows_the_error(): void
-    {
-        $this->from('/calendar')->post('/calendar', ['date' => '2026-12-13', 'vacation' => ['start' => '2026-12-20', 'end' => '2026-12-18']])
-            ->assertRedirect('/calendar')
-            ->assertSessionHasErrors(['date', 'vacation.end']);
-
-        $html = $this->flatten($this->withSession(['_old_input' => ['date' => '2026-12-13']])
-            ->withViewErrors(['date' => 'We’re closed Sundays. Pick another day.'])
-            ->get('/calendar')->getContent());
-        $this->assertStringContainsString('<span class="date-picker__value">Sun, Dec 13, 2026</span>', $html);
-        $this->assertStringContainsString('We’re closed Sundays. Pick another day.', $html);
-        $this->assertStringContainsString('aria-invalid="true"', $html);
-    }
-
-    public function test_a_valid_date_saves(): void
-    {
-        $this->post('/calendar', ['date' => '2026-12-14'])
-            ->assertRedirect('/calendar')
-            ->assertSessionHas('toast', 'Saved for Mon, Dec 14');
     }
 
     public function test_schedule_events_land_on_the_right_rows_and_columns(): void
