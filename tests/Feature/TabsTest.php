@@ -67,26 +67,4 @@ class TabsTest extends TestCase
         $this->assertStringNotContainsString('type="radio"', $html);
     }
 
-    public function test_the_tabs_page_and_its_form(): void
-    {
-        $html = $this->flatten($this->get('/tabs?view=month&range=week')->assertOk()->getContent());
-        $this->assertMatchesRegularExpression('/aria-current="page"\s*>\s*(<svg[^>]*>.*?<\/svg>)?\s*<span>Month<\/span>/', $html);
-        $this->assertStringContainsString('Showing the <strong>month</strong> view.', $html);
-
-        $this->post('/tabs', ['reminder' => 'hours', 'density' => 'compact'])
-            ->assertRedirect('/tabs')
-            ->assertSessionHas('toast', 'Saved: reminders 2 hours before, compact rows');
-        $this->post('/tabs', ['density' => 'dense'])->assertSessionHasErrors(['reminder', 'density']);
-    }
-
-    public function test_the_header_color_mode_switch_and_the_drawer_use_them(): void
-    {
-        $page = $this->flatten($this->get('/preview')->getContent());
-        $this->assertStringContainsString('role="radiogroup" aria-label="Color mode"', $page);
-        $this->assertSame(3, preg_match_all('/<input type="radio"[^>]*data-theme-option=/', $page));
-
-        $panel = $this->flatten($this->get('/appointments/3')->getContent());
-        $this->assertStringContainsString('<div class="tabs appt-tabs" id="appt-3" data-tabs>', $panel);
-        $this->assertStringContainsString('<span class="tabs__count" aria-label="5 items">5</span>', $panel);
-    }
 }

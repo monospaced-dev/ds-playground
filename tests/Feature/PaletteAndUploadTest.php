@@ -47,26 +47,6 @@ class PaletteAndUploadTest extends TestCase
         $this->assertSame('theme-dark', $c['items'][1]['action']);
     }
 
-    public function test_every_page_has_the_palette_and_its_button(): void
-    {
-        $html = $this->flatten($this->get('/data')->getContent());
-        $this->assertSame(1, substr_count($html, '<dialog class="command-palette" id="palette"'));
-        $this->assertMatchesRegularExpression('/aria-label="Search" data-tooltip-shortcut="⌘K" command="show-modal" commandfor="palette"/', $html);
-        $items = $this->config($html, 'data-command-palette')['items'];
-        $this->assertContains('Board', array_column($items, 'label'));
-        $this->assertContains('tweaks', array_column($items, 'action'));
-    }
-
-    public function test_the_palette_search_finds_appointments_and_clients(): void
-    {
-        $res = $this->getJson('/search?q=maria')->assertOk()->json();
-        $this->assertSame(['Today’s appointments', 'Clients', 'Clients'], array_column($res, 'group'));
-        $this->assertSame('http://localhost/appointments/3', $res[0]['href']);
-        $this->assertSame('client', $res[1]['action']);
-        $this->assertSame([], $this->getJson('/search?q=')->json());
-        $this->assertSame(['José Martínez', 'María José Rivera'], array_column($this->getJson('/search?q=jose')->json(), 'label'));
-    }
-
     public function test_file_upload_posts_files_with_the_form_or_ids_after_uploading(): void
     {
         $form = $this->flatten(Blade::render('<x-ui.form-control label="Documents" name="documents"><x-ui.file-upload multiple accept=".pdf" types="PDF" :max-size="5" :max-files="3" /></x-ui.form-control>'));
@@ -97,19 +77,4 @@ class PaletteAndUploadTest extends TestCase
             ->assertStatus(422)->assertJsonPath('errors.file.0', 'Too big. 2 MB at most.');
     }
 
-    public function test_the_files_form(): void
-    {
-        $this->post('/forms/files', [
-            'photo' => 'abc123def456',
-            'documents' => [UploadedFile::fake()->create('intake.pdf', 20, 'application/pdf'), $this->png('scan.png')],
-        ])->assertRedirect(route('forms').'#files-title')->assertSessionHas('toast', 'Received 2 documents: intake.pdf, scan.png');
-
-        $this->from('/forms')->post('/forms/files', [])->assertSessionHasErrors(['photo', 'documents']);
-        $this->post('/forms/files', ['photo' => 'x', 'documents' => array_fill(0, 4, UploadedFile::fake()->create('a.pdf', 1, 'application/pdf'))])
-            ->assertSessionHasErrors(['documents' => 'Three documents at most.']);
-
-        // After a failed save, the uploaded photo's id comes back
-        $html = $this->flatten($this->withSession(['_old_input' => ['photo' => 'abc123def456']])->get('/forms')->getContent());
-        $this->assertStringContainsString('<input type="hidden" name="photo" value="abc123def456">', $html);
-    }
 }

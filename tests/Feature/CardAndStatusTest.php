@@ -68,13 +68,4 @@ class CardAndStatusTest extends TestCase
         $this->assertSame('badge', Status::style());
     }
 
-    public function test_board_cards_carry_their_status_and_moves_report_ended(): void
-    {
-        $html = $this->flatten($this->get('/board')->getContent());
-        $this->assertMatchesRegularExpression('/data-kanban-card data-id="1"[^>]*data-status="completed" data-status-tone="neutral" data-status-ended/', $html);
-        $this->assertStringNotContainsString('kanban-card--', $html); // no always-on edge
-
-        $this->assertTrue($this->postJson('/board/move', ['id' => 4, 'to' => 'done'])->json('ended'));
-        $this->assertFalse($this->postJson('/board/move', ['id' => 4, 'to' => 'chair'])->json('ended'));
-    }
 }

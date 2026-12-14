@@ -63,15 +63,4 @@ class EmptyAndLoadingTest extends TestCase
         $this->assertStringContainsString('<div class="loading__placeholder" aria-hidden="true">', $html);
     }
 
-    public function test_the_feedback_page_and_the_empty_table_use_them(): void
-    {
-        $feedback = $this->flatten($this->get('/feedback')->assertOk()->getContent());
-        foreach (['No appointments yet', 'No clients match “Rosa”', 'Couldn’t load the schedule', 'You’re all caught up'] as $title) {
-            $this->assertStringContainsString($title, $feedback);
-        }
-        $this->assertStringContainsString('<div class="loading" data-load-placeholder="data-load-placeholder" hidden="hidden" aria-busy="true">', $feedback);
-
-        $data = $this->flatten($this->get('/data?status=no_show')->getContent());
-        $this->assertMatchesRegularExpression('/<tr class="table-empty">\s*<td colspan="8">\s*<div class="empty-state empty-state--medium empty-state--neutral">/', $data);
-    }
 }

@@ -1,7 +1,8 @@
 # ds-playground
 
-A Laravel app for trying out the **design system** package: every component, in every state,
-with copyable Blade snippets.
+The docs site for the **Monospaced design system**: every component with live examples,
+copyable Blade, props tables and accessibility notes, plus the foundations (color, type,
+spacing, motion, icons, statuses) and a few full example screens.
 
 The components, tokens, CSS, JS and fonts live in the package at `../design-system`
 (`monospaced/design-system`). This app installs it from that folder, so changes there show up here
@@ -19,32 +20,29 @@ Then, in `ds-playground`:
     composer install
     php artisan key:generate
 
-and open http://ds-playground.test
+and open http://ds-playground.test (it goes to `/docs`).
 
-## Pages
+## Adding or changing a page
 
-- `/`         Button playground: change props, see the real Blade component, copy the snippet
-- `/forms`    Form playground plus every input state
-- `/choices`  Checkbox, radio, toggle and choice groups in every state
-- `/feedback` Banners and toasts, including server-flashed toasts
-- `/overlays` Dialogs (confirm, form with server validation) and action menus
-- `/data`     Badges, avatars, and a sortable, filterable, selectable appointments table
-- `/gallery`  Every button variant, size and state
-- `/example`  A booking form built only from design system components
+| Path | What it is |
+| ---- | ---------- |
+| `config/docs.php` | Every page, in sidebar order: title, description, the component it documents, search keywords |
+| `resources/views/docs/pages/{slug}.blade.php` | A page, wrapped in `<x-docs.layout :page="$page">` |
+| `resources/views/docs/examples/{component}/{name}.blade.php` | A live example: rendered as the preview and shown as the code |
+| `resources/views/components/docs/` | `x-docs.layout`, `x-docs.example`, `x-docs.code`, `x-docs.props` |
+| `app/Docs/` | The page registry, the code highlighter, and markdown from the package |
+| `public/css/docs.css`, `public/js/docs.js` | The site's own layout, code blocks, outline and copy buttons |
+| `routes/web.php` | The docs routes, and the two endpoints the examples call (client search, uploads) |
+
+Props tables are read from each component's header comment in the package
+(`Monospaced\DesignSystem\Catalog`), so to describe a prop, document it there.
 
 ## Tests
 
     php artisan test
 
-`tests/Feature/DesignSystemTest.php` renders every page, checks the accessibility wiring
-(labels, ids, ARIA), drives the forms, and checks the package's asset route. It's the
-package's test suite in practice.
-
-## What lives here
-
-| Path | What it is |
-| ---- | ---------- |
-| `resources/views/*.blade.php` | The playground pages |
-| `resources/views/components/layout.blade.php` | Page shell: `<x-ui.assets />`, nav, theme switch, `<x-ui.toaster />` |
-| `public/css/playground.css` | Styles for these demo pages, built only from design-system tokens |
-| `routes/web.php` | The pages and the fake form handlers |
+- `DocsTest` renders every page in `config/docs.php`.
+- The component tests (`ComponentStateTest`, `CalendarTest`, `ComboboxTest`, …) render the
+  package's components and check their markup, accessibility wiring, validation errors and
+  old input. They're the package's test suite in practice.
+- `CatalogTest` fails when the package's `docs/components.md` is out of date.

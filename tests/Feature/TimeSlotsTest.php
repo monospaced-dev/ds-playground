@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Support\DemoSlots;
 use Illuminate\Support\Facades\Blade;
 use Tests\TestCase;
 
@@ -55,42 +54,11 @@ class TimeSlotsTest extends TestCase
         $this->assertStringNotContainsString('empty-state', $custom);
     }
 
-    public function test_errors_and_old_input(): void
+    public function test_errors(): void
     {
         $html = $this->flatten(Blade::render('<x-ui.time-slots label="Time" name="time" error="Pick a time to book." :slots="[\'09:30\', \'10:15\']" />'));
         $this->assertStringContainsString('class="time-slots choice-group choice-group--invalid"', $html);
         $this->assertStringContainsString('aria-describedby="time-error"', $html);
         $this->assertStringContainsString('Pick a time to book.', $html);
-
-        // After a failed submit, the time that was picked comes back chosen
-        $s = DemoSlots::for(DemoSlots::TODAY);
-        $picked = array_values(array_diff($s['times'], $s['booked']))[1];
-        $page = $this->flatten($this->withSession(['_old_input' => ['booking_time' => $picked]])->get('/calendar')->getContent());
-        $this->assertMatchesRegularExpression('/name="booking_time" value="'.$picked.'"\s+checked/', $page);
-    }
-
-    public function test_the_calendar_dots_and_the_loaded_times_agree(): void
-    {
-        $marks = DemoSlots::marks();
-        $this->assertSame('1 opening left', $marks['2026-12-16']['label']);
-
-        foreach (['2026-12-16' => 1, '2026-12-21' => 7, '2026-12-18' => 2] as $date => $open) {
-            $html = $this->flatten($this->get("/calendar/slots?date={$date}")->assertOk()->getContent());
-            $this->assertSame($open, preg_match_all('/class="time-slot__input"[^>]*value="[\d:]+"\s*>/', $html), $date);
-        }
-
-        $this->assertStringContainsString('Fully booked', $this->get('/calendar/slots?date=2026-12-19')->getContent());
-        $this->assertStringContainsString('No open times this day', $this->get('/calendar/slots?date=2026-12-13')->getContent()); // a Sunday
-        $this->get('/calendar/slots?date=nope')->assertNotFound();
-    }
-
-    public function test_the_pages_use_it(): void
-    {
-        $calendar = $this->flatten($this->get('/calendar')->getContent());
-        $this->assertStringContainsString('<div data-booking-slots> <fieldset class="time-slots choice-group"', $calendar);
-        $this->assertStringContainsString('id="slots-title">Time slots</h2>', $calendar);
-
-        $preview = $this->flatten($this->get('/preview')->getContent());
-        $this->assertStringContainsString('<fieldset class="time-slots choice-group" id="pv_time" data-time-slots data-duration="45"', $preview);
     }
 }

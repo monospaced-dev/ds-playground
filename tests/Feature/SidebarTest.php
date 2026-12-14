@@ -124,12 +124,4 @@ class SidebarTest extends TestCase
         $this->assertStringContainsString("setAttribute('data-sidebar-collapsed', '')", $html);
     }
 
-    public function test_the_demo_page_marks_the_page_from_the_query(): void
-    {
-        $this->get('/sidebar?page=clients')
-            ->assertOk()
-            ->assertSee('<nav class="sidebar__nav" aria-label="Staff">', false)
-            ->assertSeeInOrder(['href="'.route('sidebar', ['page' => 'clients']).'"', 'aria-current="page"'], false)
-            ->assertSee('<h1>Clients</h1>', false);
-    }
 }
